@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengurusan Kewangan - Surau Al Falah Taman Seri Chinchin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ===== CSS Variables & Theme Tokens ===== */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --bg-card-solid: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-hover: rgba(15, 23, 42, 0.04);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: rgba(148, 163, 184, 0.28);
+            --emerald: #059669;
+            --emerald-dark: #047857;
+            --emerald-soft: rgba(5, 150, 105, 0.12);
+            --bsn-blue: #0072bc;
+            --bsn-soft: rgba(0, 114, 188, 0.12);
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.12);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.12);
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.07);
+            --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.15);
+            --radius-sm: 12px;
+            --radius-md: 18px;
+            --radius-lg: 24px;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0b1120;
+            --bg-card: rgba(15, 23, 42, 0.82);
+            --bg-card-solid: #0f172a;
+            --bg-input: #1e293b;
+            --bg-hover: rgba(255, 255, 255, 0.05);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: rgba(148, 163, 184, 0.18);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        /* ===== Base Reset ===== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.11), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(0, 114, 188, 0.12), transparent 40%),
+                var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            transition: background 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        /* ===== Ambient Mesh Orbs ===== */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.45;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 340px;
+            height: 340px;
+            background: rgba(5, 150, 105, 0.25);
+            top: 18%;
+            left: -80px;
+        }
+
+        .orb-2 {
+            width: 380px;
+            height: 380px;
+            background: rgba(0, 114, 188, 0.22);
+            bottom: 5%;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatOrb {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(28px, -24px) scale(1.08); }
+        }
+
+        /* ===== Hero Header ===== */
+        .hero-header {
+            background: linear-gradient(125deg, #022c22 0%, #065f46 48%, #0f766e 100%);
+            color: #ffffff;
+            padding: 2rem 1.25rem 5.2rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .hero-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .hero-header::after {
+            content: '';
+            position: absolute;
+            width: 480px;
+            height: 480px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(52,211,153,0.26) 0%, transparent 70%);
+            top: -200px;
+            right: -110px;
+            pointer-events: none;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.25rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.86);
+            margin-top: 0.2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.62rem 1rem;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #065f46;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-primary:hover {
+            background: #ecfdf5;
+            transform: translateY(-1px);
+        }
+
+        .btn-emerald {
+            background: var(--emerald);
+            color: #ffffff;
+        }
+
+        .btn-emerald:hover {
+            background: var(--emerald-dark);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .btn-ghost {
+            background: var(--bg-input);
+            color: var(--text-main);
+            border-color: var(--border-color);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-icon {
+            padding: 0.6rem;
+        }
+
+        /* ===== Main Container ===== */
+        .container {
+            max-width: 1200px;
+            margin: -3.5rem auto 3rem;
+            padding: 0 1.25rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== Bento Summary Grid ===== */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr 1fr;
+            gap: 1.15rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 960px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* BSN Virtual Card (Modern Fintech) */
+        .bsn-card {
+            background: linear-gradient(135deg, #004e89 0%, #0072bc 52%, #0284c7 100%);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 1.45rem;
+            box-shadow: 0 18px 38px rgba(0, 114, 188, 0.28);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .bsn-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 46px rgba(0, 114, 188, 0.36);
+        }
+
+        .bsn-card::after {
+            content: '';
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.25), transparent 70%);
+            bottom: -90px;
+            right: -60px;
+            pointer-events: none;
+        }
+
+        .bsn-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bsn-chip {
+            width: 38px;
+            height: 28px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #fde68a, #f59e0b);
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
+        }
+
+        .bsn-card-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.85;
+            font-weight: 700;
+        }
+
+        .bsn-card-total {
+            font-size: 1.95rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bsn-splits {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bsn-split-box {
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: var(--radius-sm);
+            padding: 0.65rem 0.8rem;
+        }
+
+        .bsn-split-box span {
+            display: block;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            opacity: 0.85;
+        }
+
+        .bsn-split-box strong {
+            font-size: 1.02rem;
+            font-weight: 800;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.35rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            gap: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .stat-value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+
+        .ratio-bar {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--rose-soft);
+            overflow: hidden;
+            margin-top: 0.85rem;
+        }
+
+        .ratio-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 999px;
+            transition: width 0.45s ease;
+            width: 0%;
+        }
+
+        /* BSN Logo Badge */
+        .bsn-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #0072bc;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+            padding: 0.35rem 0.55rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 114, 188, 0.35);
+            border-bottom: 3px solid #f59e0b;
+        }
+
+        /* ===== Content Grid (Chart + Table) ===== */
+        .panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.55rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .panel-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .pill-group {
+            display: inline-flex;
+            padding: 0.25rem;
+            border-radius: 999px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            gap: 0.2rem;
+        }
+
+        .pill-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 0.38rem 0.8rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pill-btn.active {
+            background: var(--emerald);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3);
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* ===== Annual Statement & Cash Expense Strip ===== */
+        .cash-expense-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(217, 119, 6, 0.28);
+            background: linear-gradient(120deg, rgba(217, 119, 6, 0.10), rgba(225, 29, 72, 0.06));
+            margin-bottom: 1.5rem;
+        }
+
+        .cash-expense-banner .label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--amber);
+        }
+
+        .cash-expense-banner .value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--rose);
+            letter-spacing: -0.02em;
+        }
+
+        .statement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .statement-box {
+            padding: 0.95rem 1.05rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+        }
+
+        .statement-box span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .statement-box strong {
+            font-size: 1.22rem;
+            font-weight: 800;
+        }
+
+        /* ===== Filters Bar ===== */
+        .filters-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.86rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-control:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px var(--emerald-soft);
+        }
+
+        /* ===== Table ===== */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+            background: var(--bg-card-solid);
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.86rem;
+        }
+
+        th {
+            background: var(--bg-input);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .whitespace-nowrap { white-space: nowrap; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-in { background: var(--emerald-soft); color: var(--emerald); }
+        .badge-out { background: var(--rose-soft); color: var(--rose); }
+        .badge-bsn { background: var(--bsn-soft); color: var(--bsn-blue); }
+        .badge-khairat { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+        .badge-cash { background: var(--amber-soft); color: var(--amber); }
+
+        .amount-in { color: var(--emerald); }
+        .amount-out { color: var(--rose); }
+
+        .btn-delete {
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            border: 1px solid var(--rose-soft);
+            background: var(--rose-soft);
+            color: var(--rose);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete:hover, .btn-delete.confirming {
+            background: var(--rose);
+            color: #ffffff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== Admin Status Banner ===== */
+        .mode-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.7rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .mode-banner.is-admin {
+            border-color: rgba(5, 150, 105, 0.35);
+            background: var(--emerald-soft);
+            color: var(--emerald-dark);
+        }
+
+        [data-theme="dark"] .mode-banner.is-admin {
+            color: #6ee7b7;
+        }
+
+        /* ===== Modal ===== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: modalPop 0.2s ease;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-input);
+            color: var(--text-main);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            color: var(--text-muted);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            margin-top: 1.25rem;
+        }
+
+        /* ===== Toast Notification ===== */
+        #toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 0.8rem 1.1rem;
+            border-radius: var(--radius-sm);
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.25s ease;
+        }
+
+        .toast.success { background: var(--emerald-dark); }
+        .toast.error { background: var(--rose); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 1.5rem 1rem 2.5rem;
+        }
+
+        /* ===== Responsive & Print ===== */
+        @media (max-width: 640px) {
+            .form-row { grid-template-columns: 1fr; }
+            .hero-header { padding-bottom: 4rem; }
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff; color: #000000; }
+            .hero-header { background: #064e3b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding-bottom: 1.75rem; }
+            .container { margin-top: 1rem; }
+            .panel, .stat-card, .bsn-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #000000 !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Background Orbs -->
+    <div class="ambient-bg no-print" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="hero-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 0c-3.5 2-5.5 4.5-5.5 7.5V21h11v-8.5c0-3-2-5.5-5.5-7.5zM9 21v-4a3 3 0 016 0v4M3 21h18" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Surau Al Falah</h1>
+                    <p>Pengurusan Kewangan • Taman Seri Chinchin</p>
+                </div>
+            </div>
+
+            <div class="header-actions no-print">
+                <button class="btn btn-primary" id="btn-add-tx" onclick="openModal()" style="display: none;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Tambah Transaksi
+                </button>
+                <button class="btn btn-glass" id="btn-admin-toggle" onclick="handleAdminToggle()">
+                    <svg id="admin-lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    <span id="admin-btn-text">Log Masuk Admin</span>
+                </button>
+                <button class="btn btn-glass" onclick="exportCSV()" title="Muat turun CSV">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    CSV
+                </button>
+                <button class="btn btn-glass btn-icon" onclick="window.print()" title="Cetak Laporan">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                    </svg>
+                </button>
+                <button class="btn btn-glass btn-icon" onclick="toggleTheme()" title="Tukar Mod Terang/Gelap">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Status Mod Banner -->
+        <div id="mode-banner" class="mode-banner no-print">
+            <span id="mode-banner-text">Mod Lihat Sahaja — Hanya Admin boleh menambah atau memadam rekod.</span>
+            <span id="mode-banner-badge" class="badge badge-cash">Awam</span>
+        </div>
+
+        <!-- Kad Ringkasan Bento -->
+        <section class="summary-grid">
+            <!-- Kad Maya BSN (1 Akaun, 2 Pecahan Dana) -->
+            <div class="bsn-card">
+                <div class="bsn-card-top">
+                    <div style="display: flex; align-items: center; gap: 0.65rem;">
+                        <div class="bsn-chip"></div>
+                        <div>
+                            <div class="bsn-card-label">Akaun Tunggal BSN</div>
+                            <div style="font-size: 0.88rem; font-weight: 700;">Baki Di Bank</div>
+                        </div>
+                    </div>
+                    <span class="bsn-badge">BSN</span>
+                </div>
+                <div class="bsn-card-total" id="bank-total-balance">RM 0.00</div>
+                <div class="bsn-splits">
+                    <div class="bsn-split-box">
+                        <span>Pecahan 1 • Dana Surau</span>
+                        <strong id="bank-surau-balance">RM 0.00</strong>
+                    </div>
+                    <div class="bsn-split-box">
+                        <span>Pecahan 2 • Khairat</span>
+                        <strong id="bank-khairat-balance">RM 0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <span class="stat-label">Baki di Tangan</span>
+                        <div class="stat-icon" style="background: var(--amber-soft); color: var(--amber);">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="cash-balance" style="color: var(--amber);">RM 0.00</div>
+                    <div class="stat-sub">Wang Tunai Bendahari</div>
+                </div>
+                <div class="stat-sub" style="border-top: 1px solid var(--border-color); padding-top: 0.6rem;">
+                    Jumlah Keseluruhan: <strong id="total-balance">RM 0.00</strong>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="stat-top">
+                        <span class="stat-label">Kutipan (Tapisan)</span>
+                        <div class="stat-icon" style="background: var(--emerald-soft); color: var(--emerald);">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-value amount-in" id="total-income">RM 0.00</div>
+                    <div class="stat-sub">Belanja: <strong id="total-expense" class="amount-out">RM 0.00</strong></div>
+                </div>
+                <div>
+                    <div class="ratio-bar"><div class="ratio-fill" id="ratio-fill"></div></div>
+                    <div class="stat-sub" id="ratio-text" style="font-size: 0.72rem;">Nisbah simpanan: 0%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ringkasan Perbelanjaan Tunai Bulanan -->
+        <section class="cash-expense-banner">
+            <div>
+                <div class="label">Perbelanjaan Tunai Bulanan (<span id="cash-expense-month-label">-</span>)</div>
+                <div class="value" id="monthly-cash-expense">RM 0.00</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Jumlah keluar dari wang tunai (di tangan) bagi bulan terpilih</div>
+            </div>
+            <div class="no-print" style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="cash-expense-month" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Bulan:</label>
+                <input type="month" id="cash-expense-month" class="input-control" style="width: auto;" onchange="renderApp()">
+            </div>
+        </section>
+
+        <!-- Carta -->
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Ringkasan Aliran Tunai</h2>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Perbandingan Kutipan vs Perbelanjaan</span>
+                </div>
+                <div class="pill-group no-print">
+                    <button type="button" class="pill-btn active" id="chart-bar-btn" onclick="setChartType('bar')">Bar</button>
+                    <button type="button" class="pill-btn" id="chart-line-btn" onclick="setChartType('line')">Garisan</button>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="financeChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Sejarah Transaksi -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">Sejarah Transaksi</h2>
+                <span id="tx-count" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">0 rekod</span>
+            </div>
+
+            <div class="filters-bar no-print">
+                <input type="text" id="filter-search" class="input-control" placeholder="Cari keterangan / kategori..." oninput="renderApp()">
+                <select id="filter-type" class="input-control" onchange="renderApp()">
+                    <option value="all">Semua Jenis</option>
+                    <option value="income">Kutipan / Masuk</option>
+                    <option value="expense">Perbelanjaan / Keluar</option>
+                </select>
+                <select id="filter-account" class="input-control" onchange="renderApp()">
+                    <option value="all">Semua Akaun</option>
+                    <option value="bank_surau">BSN (Dana Surau)</option>
+                    <option value="bank_khairat">BSN (Khairat Kematian)</option>
+                    <option value="cash">Tunai (Di Tangan)</option>
+                </select>
+                <input type="month" id="filter-month" class="input-control" onchange="renderApp()">
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tarikh</th>
+                            <th>Keterangan</th>
+                            <th>Kategori</th>
+                            <th>Akaun</th>
+                            <th>Jenis</th>
+                            <th class="text-right">Jumlah (RM)</th>
+                            <th class="text-center no-print">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Penyata Tahunan Automatik (Bahagian Bawah) -->
+        <section class="panel" id="annual-statement-panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Penyata Tahunan Automatik</h2>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Dijana automatik daripada rekod kutipan &amp; perbelanjaan tahunan</span>
+                </div>
+                <div class="no-print" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                    <select id="statement-year" class="input-control" style="width: auto;" onchange="renderAnnualStatement()"></select>
+                    <button type="button" class="btn btn-ghost" onclick="exportAnnualCSV()">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        CSV Penyata
+                    </button>
+                </div>
+            </div>
+
+            <div class="statement-grid">
+                <div class="statement-box">
+                    <span>Kutipan Tahunan</span>
+                    <strong class="amount-in" id="stmt-income">RM 0.00</strong>
+                </div>
+                <div class="statement-box">
+                    <span>Perbelanjaan Tahunan</span>
+                    <strong class="amount-out" id="stmt-expense">RM 0.00</strong>
+                </div>
+                <div class="statement-box">
+                    <span>Belanja Tunai Tahunan</span>
+                    <strong style="color: var(--amber);" id="stmt-cash-expense">RM 0.00</strong>
+                </div>
+                <div class="statement-box">
+                    <span>Belanja BSN Tahunan</span>
+                    <strong style="color: var(--bsn-blue);" id="stmt-bank-expense">RM 0.00</strong>
+                </div>
+                <div class="statement-box">
+                    <span>Lebihan / Defisit Bersih</span>
+                    <strong id="stmt-net">RM 0.00</strong>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bulan</th>
+                            <th class="text-right">Kutipan (RM)</th>
+                            <th class="text-right">Belanja Tunai (RM)</th>
+                            <th class="text-right">Belanja BSN (RM)</th>
+                            <th class="text-right">Jumlah Belanja (RM)</th>
+                            <th class="text-right">Baki Bulanan (RM)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="annual-statement-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; <span id="year"></span> Surau Al Falah Taman Seri Chinchin • Sistem Pengurusan Kewangan
+    </footer>
+
+    <!-- Modal Tambah Transaksi -->
+    <div id="transaction-modal" class="modal-backdrop no-print" onclick="if(event.target.id==='transaction-modal') closeModal()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Tambah Transaksi Baru</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="Tutup">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form onsubmit="handleAddTransaction(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-type">Jenis Transaksi</label>
+                        <select id="tx-type" class="input-control" onchange="updateCategoryOptions()" required>
+                            <option value="income">Kutipan (Masuk)</option>
+                            <option value="expense">Perbelanjaan (Keluar)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-account">Akaun / Pecahan Dana</label>
+                        <select id="tx-account" class="input-control" required>
+                            <option value="bank_surau">BSN — Pecahan: Dana Surau</option>
+                            <option value="bank_khairat">BSN — Pecahan: Khairat Kematian</option>
+                            <option value="cash">Tunai (Di Tangan)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-date">Tarikh</label>
+                        <input type="date" id="tx-date" class="input-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-amount">Jumlah (RM)</label>
+                        <input type="number" id="tx-amount" class="input-control" step="0.01" min="0.01" placeholder="0.00" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tx-category">Kategori</label>
+                    <select id="tx-category" class="input-control" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tx-desc">Keterangan</label>
+                    <input type="text" id="tx-desc" class="input-control" placeholder="Contoh: Kutipan Tabung Minggu Pertama" required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn btn-emerald">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Log Masuk Admin -->
+    <div id="admin-login-modal" class="modal-backdrop no-print" onclick="if(event.target.id==='admin-login-modal') closeAdminModal()">
+        <div class="modal-box" style="max-width: 380px;">
+            <div class="modal-header">
+                <h3>Log Masuk Admin</h3>
+                <button class="modal-close" onclick="closeAdminModal()" aria-label="Tutup">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="admin-password-input">Kata Laluan Admin</label>
+                    <input type="password" id="admin-password-input" class="input-control" required placeholder="Masukkan kata laluan admin">
+                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.35rem;">Kata laluan lalai: <strong></strong></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" onclick="closeAdminModal()">Batal</button>
+                    <button type="submit" class="btn btn-emerald">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="no-print"></div>
+
+    <script>
+        const STORAGE_KEY = 'surau_al_falah_kewangan_v2';
+        const THEME_KEY = 'surau_al_falah_theme';
+        const ADMIN_PASS_KEY = 'surau_al_falah_admin_pass';
+        const DEFAULT_ADMIN_PASS = 'admin123';
+
+        let isAdmin = false;
+        let deleteConfirmId = null;
+        let financeChart = null;
+        let chartType = 'bar';
+
+        const INCOME_CATEGORIES = [
+            'Tabung Surau',
+            'Sumbangan Peribadi'
+        ];
+
+        const EXPENSE_CATEGORIES = [
+            'Bil Elektrik (TNB)',
+            'Bil Air (SAMB)',
+            'Penyelenggaraan & Baik Pulih',
+            'Aktiviti & Jamuan',
+            'Keperluan Pembersihan',
+            'Lain-lain Perbelanjaan'
+        ];
+
+        const DEFAULT_DATA = [
+            { id: 'tx-1', date: '2026-12-04', desc: 'Kutipan Tabung Surau Minggu 1', category: 'Tabung Surau', account: 'cash', type: 'income', amount: 480.00 },
+            { id: 'tx-2', date: '2026-12-08', desc: 'Sumbangan Peribadi Ahli Kariah', category: 'Sumbangan Peribadi', account: 'bank_surau', type: 'income', amount: 1500.00 },
+            { id: 'tx-3', date: '2026-12-12', desc: 'Bayaran Bil Elektrik TNB', category: 'Bil Elektrik (TNB)', account: 'bank_surau', type: 'expense', amount: 245.50 },
+            { id: 'tx-4', date: '2026-12-18', desc: 'Kutipan Tabung Surau Minggu 3', category: 'Tabung Surau', account: 'cash', type: 'income', amount: 520.00 },
+            { id: 'tx-5', date: '2026-12-22', desc: 'Beli Sabun & Peralatan Cuci', category: 'Keperluan Pembersihan', account: 'cash', type: 'expense', amount: 85.00 },
+            { id: 'tx-6', date: '2027-01-01', desc: 'Sumbangan Peribadi Awal Tahun', category: 'Sumbangan Peribadi', account: 'bank_surau', type: 'income', amount: 1000.00 },
+            { id: 'tx-7', date: '2027-01-01', desc: 'Caruman Khairat Kematian Ahli', category: 'Sumbangan Peribadi', account: 'bank_khairat', type: 'income', amount: 650.00 }
+        ];
+
+        let transactions = loadTransactions();
+
+        function loadTransactions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [...DEFAULT_DATA];
+                const parsed = JSON.parse(raw);
+                // Migrasi automatik rekod lama 'bank' kepada 'bank_surau'
+                return parsed.map(t => ({
+                    ...t,
+                    account: t.account === 'bank' ? 'bank_surau' : t.account
+                }));
+            } catch (e) {
+                return [...DEFAULT_DATA];
+            }
+        }
+
+        function saveTransactions() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        }
+
+        function formatRM(num) {
+            return 'RM ' + Number(num || 0).toLocaleString('ms-MY', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function showToast(message, isSuccess = true) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `toast ${isSuccess ? 'success' : 'error'}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        /* ===== Theme ===== */
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY) || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem(THEME_KEY, next);
+            renderChart(getFilteredTransactions());
+        }
+
+        function setChartType(type) {
+            chartType = type;
+            document.getElementById('chart-bar-btn').classList.toggle('active', type === 'bar');
+            document.getElementById('chart-line-btn').classList.toggle('active', type === 'line');
+            renderChart(getFilteredTransactions());
+        }
+
+        /* ===== Admin Auth ===== */
+        function handleAdminToggle() {
+            if (isAdmin) {
+                isAdmin = false;
+                deleteConfirmId = null;
+                updateAdminUI();
+                renderApp();
+                showToast('Anda telah log keluar dari mod Admin.');
+            } else {
+                document.getElementById('admin-login-modal').classList.add('open');
+                setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-login-modal').classList.remove('open');
+            document.getElementById('admin-password-input').value = '';
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-password-input').value;
+            const validPass = localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
+            if (input === validPass) {
+                isAdmin = true;
+                closeAdminModal();
+                updateAdminUI();
+                renderApp();
+                showToast('Log masuk Admin berjaya! Anda kini boleh mengedit rekod.');
+            } else {
+                showToast('Kata laluan Admin salah!', false);
+            }
+        }
+
+        function updateAdminUI() {
+            const addBtn = document.getElementById('btn-add-tx');
+            const textEl = document.getElementById('admin-btn-text');
+            const iconEl = document.getElementById('admin-lock-icon');
+            const banner = document.getElementById('mode-banner');
+            const bannerText = document.getElementById('mode-banner-text');
+            const bannerBadge = document.getElementById('mode-banner-badge');
+
+            if (isAdmin) {
+                addBtn.style.display = 'inline-flex';
+                textEl.textContent = 'Log Keluar Admin';
+                iconEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />';
+                banner.classList.add('is-admin');
+                bannerText.textContent = 'Mod Admin Aktif — Anda boleh menambah atau memadam rekod transaksi.';
+                bannerBadge.className = 'badge badge-in';
+                bannerBadge.textContent = 'Admin';
+            } else {
+                addBtn.style.display = 'none';
+                textEl.textContent = 'Log Masuk Admin';
+                iconEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />';
+                banner.classList.remove('is-admin');
+                bannerText.textContent = 'Mod Lihat Sahaja — Hanya Admin boleh menambah atau memadam rekod.';
+                bannerBadge.className = 'badge badge-cash';
+                bannerBadge.textContent = 'Awam';
+            }
+        }
+
+        /* ===== Modal Transaksi ===== */
+        function updateCategoryOptions() {
+            const type = document.getElementById('tx-type').value;
+            const catSelect = document.getElementById('tx-category');
+            const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+            catSelect.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function openModal() {
+            if (!isAdmin) {
+                showToast('Sila log masuk sebagai Admin untuk menambah transaksi.', false);
+                handleAdminToggle();
+                return;
+            }
+            document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+            updateCategoryOptions();
+            document.getElementById('transaction-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('transaction-modal').classList.remove('open');
+        }
+
+        function handleAddTransaction(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const newTx = {
+                id: 'tx-' + Date.now(),
+                type: document.getElementById('tx-type').value,
+                account: document.getElementById('tx-account').value,
+                date: document.getElementById('tx-date').value,
+                amount: parseFloat(document.getElementById('tx-amount').value),
+                category: document.getElementById('tx-category').value,
+                desc: document.getElementById('tx-desc').value.trim()
+            };
+
+            transactions.unshift(newTx);
+            saveTransactions();
+            closeModal();
+            e.target.reset();
+            renderApp();
+            showToast('Transaksi berjaya disimpan!');
+        }
+
+        function requestDelete(id) {
+            if (!isAdmin) {
+                showToast('Hanya Admin dibenarkan memadam transaksi.', false);
+                return;
+            }
+            if (deleteConfirmId === id) {
+                transactions = transactions.filter(t => t.id !== id);
+                deleteConfirmId = null;
+                saveTransactions();
+                renderApp();
+                showToast('Transaksi telah dipadam.');
+            } else {
+                deleteConfirmId = id;
+                renderApp();
+                setTimeout(() => {
+                    if (deleteConfirmId === id) {
+                        deleteConfirmId = null;
+                        renderApp();
+                    }
+                }, 4000);
+            }
+        }
+
+        /* ===== Filtering & Rendering ===== */
+        function getFilteredTransactions() {
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            const type = document.getElementById('filter-type').value;
+            const account = document.getElementById('filter-account').value;
+            const month = document.getElementById('filter-month').value;
+
+            return transactions
+                .filter(t => {
+                    if (type !== 'all' && t.type !== type) return false;
+                    if (account !== 'all' && t.account !== account) return false;
+                    if (month && !t.date.startsWith(month)) return false;
+                    if (search && !t.desc.toLowerCase().includes(search) && !t.category.toLowerCase().includes(search)) return false;
+                    return true;
+                })
+                .sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        function renderApp() {
+            // Kira baki keseluruhan (BSN Surau, BSN Khairat & Tangan)
+            let bankSurauBal = 0;
+            let bankKhairatBal = 0;
+            let cashBal = 0;
+            transactions.forEach(t => {
+                const val = t.type === 'income' ? t.amount : -t.amount;
+                if (t.account === 'bank_surau' || t.account === 'bank') bankSurauBal += val;
+                else if (t.account === 'bank_khairat') bankKhairatBal += val;
+                else cashBal += val;
+            });
+
+            document.getElementById('bank-surau-balance').textContent = formatRM(bankSurauBal);
+            document.getElementById('bank-khairat-balance').textContent = formatRM(bankKhairatBal);
+            document.getElementById('bank-total-balance').textContent = formatRM(bankSurauBal + bankKhairatBal);
+            document.getElementById('cash-balance').textContent = formatRM(cashBal);
+            document.getElementById('total-balance').textContent = formatRM(bankSurauBal + bankKhairatBal + cashBal);
+
+            // Kira tapisan semasa
+            const filtered = getFilteredTransactions();
+            let income = 0;
+            let expense = 0;
+            filtered.forEach(t => {
+                if (t.type === 'income') income += t.amount;
+                else expense += t.amount;
+            });
+
+            document.getElementById('total-income').textContent = formatRM(income);
+            document.getElementById('total-expense').textContent = formatRM(expense);
+            document.getElementById('tx-count').textContent = `${filtered.length} rekod`;
+
+            const totalFlow = income + expense;
+            const incomePct = totalFlow > 0 ? Math.round((income / totalFlow) * 100) : 0;
+            const netPct = income > 0 ? Math.max(0, Math.round(((income - expense) / income) * 100)) : 0;
+            document.getElementById('ratio-fill').style.width = `${incomePct}%`;
+            document.getElementById('ratio-text').textContent = `Nisbah simpanan: ${netPct}% • Kutipan ${incomePct}%`;
+
+            // Kira Perbelanjaan Tunai Bulanan
+            const cashMonthInput = document.getElementById('cash-expense-month');
+            const selectedMonth = cashMonthInput.value || document.getElementById('filter-month').value || new Date().toISOString().slice(0, 7);
+            if (!cashMonthInput.value) cashMonthInput.value = selectedMonth;
+
+            const monthlyCashExpense = transactions
+                .filter(t => t.type === 'expense' && t.account === 'cash' && t.date.startsWith(selectedMonth))
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            document.getElementById('cash-expense-month-label').textContent = selectedMonth;
+            document.getElementById('monthly-cash-expense').textContent = formatRM(monthlyCashExpense);
+
+            // Kemaskini Penyata Tahunan Automatik
+            syncAnnualStatementYears();
+            renderAnnualStatement();
+
+            // Render jadual
+            const tbody = document.getElementById('transaction-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Tiada rekod transaksi ditemui.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(t => {
+                    const isIn = t.type === 'income';
+                    const isConfirming = deleteConfirmId === t.id;
+                    let accountBadge = `<span class="badge badge-cash">Tunai</span>`;
+                    if (t.account === 'bank_surau' || t.account === 'bank') {
+                        accountBadge = `<span class="badge badge-bsn">BSN Surau</span>`;
+                    } else if (t.account === 'bank_khairat') {
+                        accountBadge = `<span class="badge badge-khairat">BSN Khairat</span>`;
+                    }
+                    const typeBadge = isIn
+                        ? `<span class="badge badge-in">Masuk</span>`
+                        : `<span class="badge badge-out">Keluar</span>`;
+
+                    return `
+                        <tr>
+                            <td class="whitespace-nowrap">${t.date}</td>
+                            <td style="font-weight: 600;">${t.desc}</td>
+                            <td>${t.category}</td>
+                            <td>${accountBadge}</td>
+                            <td>${typeBadge}</td>
+                            <td class="text-right whitespace-nowrap ${isIn ? 'amount-in' : 'amount-out'}" style="font-weight: 700;">
+                                ${isIn ? '+' : '-'} ${formatRM(t.amount)}
+                            </td>
+                            <td class="text-center no-print">
+                                ${isAdmin ? `
+                                <button class="btn-delete ${isConfirming ? 'confirming' : ''}" onclick="requestDelete('${t.id}')">
+                                    ${isConfirming ? 'Sahkan Padam?' : 'Padam'}
+                                </button>` : `<span style="font-size: 0.72rem; color: var(--text-muted);">Lihat Sahaja</span>`}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderChart(filtered);
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            const monthly = {};
+            data.forEach(t => {
+                const m = t.date.slice(0, 7);
+                if (!monthly[m]) monthly[m] = { income: 0, expense: 0 };
+                if (t.type === 'income') monthly[m].income += t.amount;
+                else monthly[m].expense += t.amount;
+            });
+
+            const labels = Object.keys(monthly).sort();
+            const incomeData = labels.map(l => monthly[l].income);
+            const expenseData = labels.map(l => monthly[l].expense);
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
+
+            if (financeChart) financeChart.destroy();
+            const isLine = chartType === 'line';
+            financeChart = new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: labels.length ? labels : ['Tiada Data'],
+                    datasets: [
+                        {
+                            label: 'Kutipan (RM)',
+                            data: incomeData.length ? incomeData : [0],
+                            backgroundColor: isLine ? 'rgba(5, 150, 105, 0.16)' : '#059669',
+                            borderColor: '#059669',
+                            borderWidth: isLine ? 3 : 0,
+                            fill: isLine,
+                            tension: 0.35,
+                            borderRadius: isLine ? 0 : 10
+                        },
+                        {
+                            label: 'Perbelanjaan (RM)',
+                            data: expenseData.length ? expenseData : [0],
+                            backgroundColor: isLine ? 'rgba(225, 29, 72, 0.14)' : '#e11d48',
+                            borderColor: '#e11d48',
+                            borderWidth: isLine ? 3 : 0,
+                            fill: isLine,
+                            tension: 0.35,
+                            borderRadius: isLine ? 0 : 10
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor, font: { family: 'Plus Jakarta Sans', weight: 600 } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { ticks: { color: textColor }, grid: { color: gridColor }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function exportCSV() {
+            const rows = [['Tarikh', 'Keterangan', 'Kategori', 'Akaun', 'Jenis', 'Jumlah (RM)']];
+            getFilteredTransactions().forEach(t => {
+                let accLabel = 'Tunai';
+                if (t.account === 'bank_surau' || t.account === 'bank') accLabel = 'BSN - Akaun Surau';
+                else if (t.account === 'bank_khairat') accLabel = 'BSN - Khairat Kematian';
+                rows.push([
+                    t.date,
+                    `"${t.desc.replace(/"/g, '""')}"`,
+                    t.category,
+                    accLabel,
+                    t.type === 'income' ? 'Masuk' : 'Keluar',
+                    t.amount.toFixed(2)
+                ]);
+            });
+            const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kewangan_surau_al_falah.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Fail CSV berjaya dimuat turun.');
+        }
+
+        /* ===== Penyata Tahunan Automatik ===== */
+        const MONTH_NAMES_MY = [
+            'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+            'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+        ];
+
+        function syncAnnualStatementYears() {
+            const select = document.getElementById('statement-year');
+            const currentYear = String(new Date().getFullYear());
+            const years = Array.from(new Set([
+                currentYear,
+                ...transactions.map(t => t.date.slice(0, 4)).filter(Boolean)
+            ])).sort((a, b) => b.localeCompare(a));
+
+            const prevVal = select.value;
+            select.innerHTML = years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+            select.value = years.includes(prevVal) ? prevVal : currentYear;
+        }
+
+        function getAnnualBreakdown(year) {
+            const rows = Array.from({ length: 12 }, (_, idx) => ({
+                monthIndex: idx,
+                monthLabel: MONTH_NAMES_MY[idx],
+                income: 0,
+                cashExpense: 0,
+                bankExpense: 0,
+                totalExpense: 0,
+                net: 0
+            }));
+
+            transactions.forEach(t => {
+                if (!t.date.startsWith(year + '-')) return;
+                const mIdx = parseInt(t.date.slice(5, 7), 10) - 1;
+                if (mIdx < 0 || mIdx > 11) return;
+
+                if (t.type === 'income') {
+                    rows[mIdx].income += t.amount;
+                } else {
+                    if (t.account === 'cash') rows[mIdx].cashExpense += t.amount;
+                    else rows[mIdx].bankExpense += t.amount;
+                    rows[mIdx].totalExpense += t.amount;
+                }
+            });
+
+            rows.forEach(r => {
+                r.net = r.income - r.totalExpense;
+            });
+
+            return rows;
+        }
+
+        function renderAnnualStatement() {
+            const year = document.getElementById('statement-year').value || String(new Date().getFullYear());
+            const rows = getAnnualBreakdown(year);
+
+            const totalIncome = rows.reduce((s, r) => s + r.income, 0);
+            const totalExpense = rows.reduce((s, r) => s + r.totalExpense, 0);
+            const totalCashExpense = rows.reduce((s, r) => s + r.cashExpense, 0);
+            const totalBankExpense = rows.reduce((s, r) => s + r.bankExpense, 0);
+            const totalNet = totalIncome - totalExpense;
+
+            document.getElementById('stmt-income').textContent = formatRM(totalIncome);
+            document.getElementById('stmt-expense').textContent = formatRM(totalExpense);
+            document.getElementById('stmt-cash-expense').textContent = formatRM(totalCashExpense);
+            document.getElementById('stmt-bank-expense').textContent = formatRM(totalBankExpense);
+
+            const netEl = document.getElementById('stmt-net');
+            netEl.textContent = (totalNet >= 0 ? '+ ' : '- ') + formatRM(Math.abs(totalNet));
+            netEl.className = totalNet >= 0 ? 'amount-in' : 'amount-out';
+
+            const tbody = document.getElementById('annual-statement-body');
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <td style="font-weight: 600;">${r.monthLabel} ${year}</td>
+                    <td class="text-right amount-in" style="font-weight: 600;">${formatRM(r.income)}</td>
+                    <td class="text-right" style="color: var(--amber); font-weight: 600;">${formatRM(r.cashExpense)}</td>
+                    <td class="text-right" style="color: var(--bsn-blue); font-weight: 600;">${formatRM(r.bankExpense)}</td>
+                    <td class="text-right amount-out" style="font-weight: 600;">${formatRM(r.totalExpense)}</td>
+                    <td class="text-right ${r.net >= 0 ? 'amount-in' : 'amount-out'}" style="font-weight: 700;">
+                        ${r.net >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.net))}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportAnnualCSV() {
+            const year = document.getElementById('statement-year').value || String(new Date().getFullYear());
+            const rows = getAnnualBreakdown(year);
+            const csvRows = [[
+                'Bulan', 'Kutipan (RM)', 'Belanja Tunai (RM)', 'Belanja BSN (RM)', 'Jumlah Belanja (RM)', 'Baki Bulanan (RM)'
+            ]];
+
+            rows.forEach(r => {
+                csvRows.push([
+                    `${r.monthLabel} ${year}`,
+                    r.income.toFixed(2),
+                    r.cashExpense.toFixed(2),
+                    r.bankExpense.toFixed(2),
+                    r.totalExpense.toFixed(2),
+                    r.net.toFixed(2)
+                ]);
+            });
+
+            const blob = new Blob([csvRows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `penyata_tahunan_${year}_surau_al_falah.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Penyata tahunan ${year} berjaya dimuat turun.`);
+        }
+
+        /* ===== Init ===== */
+        window.onload = function () {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            document.getElementById('cash-expense-month').value = new Date().toISOString().slice(0, 7);
+            initTheme();
+            updateCategoryOptions();
+            updateAdminUI();
+            renderApp();
+        };
+    </script>
+</body>
+</html>
