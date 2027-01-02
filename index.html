@@ -346,11 +346,6 @@
             transition: width 0.5s ease;
         }
 
-        .bsn-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 24px 46px rgba(0, 114, 188, 0.36);
-        }
-
         .bsn-card::after {
             content: '';
             position: absolute;
@@ -1021,7 +1016,7 @@
                 display: grid;
                 grid-template-columns: repeat(4, 1fr);
                 gap: 0.55rem;
-                margin-bottom: 1rem;
+                margin-bottom: 0.85rem;
             }
             .pr-box {
                 border: 1px solid #cbd5e1;
@@ -1043,11 +1038,30 @@
                 font-weight: 800;
                 color: #0f172a;
             }
+            .pr-box small {
+                display: block;
+                font-size: 0.62rem;
+                color: #475569;
+                margin-top: 0.15rem;
+            }
+            .pr-guide {
+                border: 1px solid #cbd5e1;
+                border-left: 4px solid #059669;
+                background: #f0fdf4 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                border-radius: 6px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 0.9rem;
+                font-size: 0.72rem;
+                color: #1e293b;
+                line-height: 1.45;
+            }
             .pr-table {
                 width: 100% !important;
                 min-width: 0 !important;
                 border-collapse: collapse;
-                margin-bottom: 1.25rem;
+                margin-bottom: 1.15rem;
             }
             .pr-table th, .pr-table td {
                 border: 1px solid #cbd5e1;
@@ -1072,12 +1086,12 @@
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 2.5rem;
-                margin-top: 2.2rem;
+                margin-top: 2rem;
                 page-break-inside: avoid;
             }
             .pr-sig-line {
                 border-top: 1px solid #334155;
-                margin-top: 2.5rem;
+                margin-top: 2.4rem;
                 padding-top: 0.35rem;
                 font-size: 0.76rem;
                 color: #1e293b;
@@ -1487,7 +1501,6 @@
         const OWNER_KEY = 'surau_al_falah_owner_name';
         const DEFAULT_OWNER_NAME = 'Bendahari Surau Al Falah';
         const ADMIN_HASH_KEY = 'surau_al_falah_admin_hash_v1';
-        // SHA-256 hex untuk kata laluan lalai (tidak disimpan sebagai teks biasa)
         const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 
         let isAdmin = false;
@@ -1800,7 +1813,6 @@
             let income = 0;
             let expense = 0;
             filtered.forEach(t => {
-                // Khairat hanya menumpang akaun BSN surau, jangan campur dalam kiraan surau
                 if (t.account === 'bank_khairat') return;
                 if (t.type === 'income') {
                     income += t.amount;
@@ -2091,7 +2103,7 @@
                     <div class="pr-brand">
                         <h1>SURAU AL FALAH</h1>
                         <p>Taman Seri Chinchin, 77000 Jasin, Melaka</p>
-                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Rasmi (Dana Surau &amp; Tunai)</p>
+                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Tahunan Rasmi (Mudah Faham Kariah)</p>
                     </div>
                     <div class="pr-meta">
                         <strong>Penyata Tahunan ${year}</strong>
@@ -2099,10 +2111,29 @@
                     </div>
                 </div>
                 <div class="pr-summary">
-                    <div class="pr-box"><span>Kutipan Tahunan</span><strong style="color:#059669;">${formatRM(totalIncome)}</strong></div>
-                    <div class="pr-box"><span>Belanja Tunai</span><strong style="color:#d97706;">${formatRM(totalCashExpense)}</strong></div>
-                    <div class="pr-box"><span>Belanja BSN</span><strong style="color:#0072bc;">${formatRM(totalBankExpense)}</strong></div>
-                    <div class="pr-box"><span>Lebihan / Defisit</span><strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong></div>
+                    <div class="pr-box">
+                        <span>Wang Masuk (Kutipan)</span>
+                        <strong style="color:#059669;">${formatRM(totalIncome)}</strong>
+                        <small>Tabung &amp; sumbangan surau</small>
+                    </div>
+                    <div class="pr-box">
+                        <span>Belanja Tunai</span>
+                        <strong style="color:#d97706;">${formatRM(totalCashExpense)}</strong>
+                        <small>Bayaran dari wang di tangan</small>
+                    </div>
+                    <div class="pr-box">
+                        <span>Belanja Bank (BSN)</span>
+                        <strong style="color:#0072bc;">${formatRM(totalBankExpense)}</strong>
+                        <small>Bayaran pindahan / cek bank</small>
+                    </div>
+                    <div class="pr-box">
+                        <span>Untung / Kurang Tahun Ini</span>
+                        <strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong>
+                        <small>Kutipan tolak jumlah belanja</small>
+                    </div>
+                </div>
+                <div class="pr-guide">
+                    <strong>Cara Baca Penyata:</strong> Tanda <strong style="color:#059669;">+</strong> bermaksud kutipan melebihi belanja (lebihan dana). Tanda <strong style="color:#e11d48;">-</strong> bermaksud belanja melebihi kutipan pada bulan tersebut.
                 </div>
                 <table class="pr-table">
                     <thead>
@@ -2145,7 +2176,7 @@
                     </div>
                     <div>
                         <div>Disahkan oleh:</div>
-                        <div class="pr-sig-line">Pengerusi Surau Al Falah</div>
+                        <div class="pr-sig-line">Pengerusi / Setiausaha Surau Al Falah</div>
                     </div>
                 </div>
                 <div class="pr-signatures" style="margin-top: 1.8rem;">
@@ -2177,6 +2208,12 @@
                 .filter(t => t.date.startsWith(selectedMonth) && t.account !== 'bank_khairat')
                 .sort((a, b) => a.date.localeCompare(b.date));
 
+            let currentSurauBalance = 0;
+            transactions.forEach(t => {
+                if (t.account === 'bank_khairat') return;
+                currentSurauBalance += t.type === 'income' ? t.amount : -t.amount;
+            });
+
             let totalIncome = 0;
             let totalCashExpense = 0;
             let totalBankExpense = 0;
@@ -2189,7 +2226,8 @@
                     totalBankExpense += t.amount;
                 }
             });
-            const totalNet = totalIncome - (totalCashExpense + totalBankExpense);
+            const totalExpense = totalCashExpense + totalBankExpense;
+            const totalNet = totalIncome - totalExpense;
             const ownerName = getOwnerName();
             const printedAt = new Date().toLocaleString('ms-MY', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -2199,7 +2237,7 @@
                     <div class="pr-brand">
                         <h1>SURAU AL FALAH</h1>
                         <p>Taman Seri Chinchin, 77000 Jasin, Melaka</p>
-                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Bulanan Rasmi (Dana Surau &amp; Tunai)</p>
+                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Bulanan Rasmi (Mudah Faham Kariah)</p>
                     </div>
                     <div class="pr-meta">
                         <strong>Penyata Bulanan • ${monthName} ${yearStr}</strong>
@@ -2207,10 +2245,29 @@
                     </div>
                 </div>
                 <div class="pr-summary">
-                    <div class="pr-box"><span>Kutipan Bulan Ini</span><strong style="color:#059669;">${formatRM(totalIncome)}</strong></div>
-                    <div class="pr-box"><span>Belanja Tunai</span><strong style="color:#d97706;">${formatRM(totalCashExpense)}</strong></div>
-                    <div class="pr-box"><span>Belanja BSN</span><strong style="color:#0072bc;">${formatRM(totalBankExpense)}</strong></div>
-                    <div class="pr-box"><span>Lebihan / Defisit</span><strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong></div>
+                    <div class="pr-box">
+                        <span>Baki Terkini Surau</span>
+                        <strong style="color:#059669;">${formatRM(currentSurauBalance)}</strong>
+                        <small>Bank BSN Surau + Tunai di tangan</small>
+                    </div>
+                    <div class="pr-box">
+                        <span>Kutipan Bulan Ini</span>
+                        <strong style="color:#059669;">${formatRM(totalIncome)}</strong>
+                        <small>Jumlah wang masuk bulan ini</small>
+                    </div>
+                    <div class="pr-box">
+                        <span>Jumlah Belanja</span>
+                        <strong style="color:#e11d48;">${formatRM(totalExpense)}</strong>
+                        <small>Tunai ${formatRM(totalCashExpense)} • BSN ${formatRM(totalBankExpense)}</small>
+                    </div>
+                    <div class="pr-box">
+                        <span>Lebihan / Kurang</span>
+                        <strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong>
+                        <small>Kutipan tolak belanja bulan ini</small>
+                    </div>
+                </div>
+                <div class="pr-guide">
+                    <strong>Ringkasan Ringkas:</strong> <strong>Baki Terkini Surau</strong> ialah jumlah wang semasa surau. Jadual di bawah menyenaraikan semua wang <strong>Masuk (+)</strong> dan <strong>Keluar (-)</strong> bagi bulan <strong>${monthName} ${yearStr}</strong>.
                 </div>
                 <table class="pr-table">
                     <thead>
@@ -2243,7 +2300,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="5">BAKI BERSIH BULAN ${monthName.toUpperCase()} ${yearStr}</td>
+                            <td colspan="5">LEBIHAN / KURANG BERSIH BULAN ${monthName.toUpperCase()} ${yearStr}</td>
                             <td class="text-right">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</td>
                         </tr>
                     </tfoot>
