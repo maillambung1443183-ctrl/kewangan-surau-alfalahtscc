@@ -1260,23 +1260,6 @@
             </div>
         </section>
 
-        <!-- Carta -->
-        <section class="panel">
-            <div class="panel-header">
-                <div>
-                    <h2 class="panel-title">Ringkasan Aliran Tunai</h2>
-                    <span style="font-size: 0.78rem; color: var(--text-muted);">Perbandingan Kutipan vs Perbelanjaan</span>
-                </div>
-                <div class="pill-group no-print">
-                    <button type="button" class="pill-btn active" id="chart-bar-btn" onclick="setChartType('bar')">Bar</button>
-                    <button type="button" class="pill-btn" id="chart-line-btn" onclick="setChartType('line')">Garisan</button>
-                </div>
-            </div>
-            <div class="chart-wrap">
-                <canvas id="financeChart"></canvas>
-            </div>
-        </section>
-
         <!-- Sejarah Transaksi -->
         <section class="panel">
             <div class="panel-header">
@@ -1897,67 +1880,6 @@
             }
 
             renderChart(filtered);
-        }
-
-        function renderChart(data) {
-            const ctx = document.getElementById('financeChart').getContext('2d');
-            const monthly = {};
-            data.forEach(t => {
-                if (t.account === 'bank_khairat') return;
-                const m = t.date.slice(0, 7);
-                if (!monthly[m]) monthly[m] = { income: 0, expense: 0 };
-                if (t.type === 'income') monthly[m].income += t.amount;
-                else monthly[m].expense += t.amount;
-            });
-
-            const labels = Object.keys(monthly).sort();
-            const incomeData = labels.map(l => monthly[l].income);
-            const expenseData = labels.map(l => monthly[l].expense);
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const textColor = isDark ? '#cbd5e1' : '#475569';
-            const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
-
-            if (financeChart) financeChart.destroy();
-            const isLine = chartType === 'line';
-            financeChart = new Chart(ctx, {
-                type: chartType,
-                data: {
-                    labels: labels.length ? labels : ['Tiada Data'],
-                    datasets: [
-                        {
-                            label: 'Kutipan (RM)',
-                            data: incomeData.length ? incomeData : [0],
-                            backgroundColor: isLine ? 'rgba(5, 150, 105, 0.16)' : '#059669',
-                            borderColor: '#059669',
-                            borderWidth: isLine ? 3 : 0,
-                            fill: isLine,
-                            tension: 0.35,
-                            borderRadius: isLine ? 0 : 10
-                        },
-                        {
-                            label: 'Perbelanjaan (RM)',
-                            data: expenseData.length ? expenseData : [0],
-                            backgroundColor: isLine ? 'rgba(225, 29, 72, 0.14)' : '#e11d48',
-                            borderColor: '#e11d48',
-                            borderWidth: isLine ? 3 : 0,
-                            fill: isLine,
-                            tension: 0.35,
-                            borderRadius: isLine ? 0 : 10
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: textColor, font: { family: 'Plus Jakarta Sans', weight: 600 } } }
-                    },
-                    scales: {
-                        x: { ticks: { color: textColor }, grid: { display: false } },
-                        y: { ticks: { color: textColor }, grid: { color: gridColor }, beginAtZero: true }
-                    }
-                }
-            });
         }
 
         function exportCSV() {
