@@ -2034,6 +2034,12 @@
                 r.net = r.income - r.totalExpense;
             });
 
+            let runningBalance = 0;
+            rows.forEach(r => {
+                runningBalance += r.net;
+                r.runningBalance = runningBalance;
+            });
+
             return rows;
         }
 
@@ -2064,8 +2070,8 @@
                     <td class="text-right" style="color: var(--amber); font-weight: 600;">${formatRM(r.cashExpense)}</td>
                     <td class="text-right" style="color: var(--bsn-blue); font-weight: 600;">${formatRM(r.bankExpense)}</td>
                     <td class="text-right amount-out" style="font-weight: 600;">${formatRM(r.totalExpense)}</td>
-                    <td class="text-right ${r.net >= 0 ? 'amount-in' : 'amount-out'}" style="font-weight: 700;">
-                        ${r.net >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.net))}
+                    <td class="text-right ${r.runningBalance >= 0 ? 'amount-in' : 'amount-out'}" style="font-weight: 700;">
+                        ${r.runningBalance >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.runningBalance))}
                     </td>
                 </tr>
             `).join('');
