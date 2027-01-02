@@ -1800,7 +1800,7 @@
             let income = 0;
             let expense = 0;
             filtered.forEach(t => {
-                // Khairat hanya menumpang akaun BSN surau, jangan campur dalam kiraan surau
+                // 
                 if (t.account === 'bank_khairat') return;
                 if (t.type === 'income') {
                     income += t.amount;
@@ -2139,94 +2139,6 @@
                     </tfoot>
                 </table>
                 <div style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem;">
-                
-                </div>
-                <div class="pr-signatures">
-                    <div>
-                        <div>Disediakan oleh:</div>
-                        <div class="pr-sig-line"><strong>${ownerName}</strong><br>Bendahari Surau Al Falah</div>
-                    </div>
-                    <div>
-                        <div>Disahkan oleh:</div>
-                        <div class="pr-sig-line">Pengerusi Surau Al Falah</div>
-                    </div>
-                </div>
-            `;
-
-            document.body.classList.add('print-official-report');
-            window.print();
-            setTimeout(() => {
-                document.body.classList.remove('print-official-report');
-            }, 300);
-        }
-
-        function printMonthlyStatement() {
-            const monthVal = document.getElementById('cash-expense-month').value || new Date().toISOString().slice(0, 7);
-            const [yStr, mStr] = monthVal.split('-');
-            const mIdx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
-            const monthName = `${MONTH_NAMES_MY[mIdx]} ${yStr}`;
-
-            const monthTx = transactions
-                .filter(t => t.date.startsWith(monthVal) && t.account !== 'bank_khairat')
-                .sort((a, b) => a.date.localeCompare(b.date));
-
-            const totalIncome = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-            const totalCashExp = monthTx.filter(t => t.type === 'expense' && t.account === 'cash').reduce((s, t) => s + t.amount, 0);
-            const totalBankExp = monthTx.filter(t => t.type === 'expense' && t.account !== 'cash').reduce((s, t) => s + t.amount, 0);
-            const totalNet = totalIncome - (totalCashExp + totalBankExp);
-            const ownerName = getOwnerName();
-            const printedAt = new Date().toLocaleString('ms-MY', { dateStyle: 'long', timeStyle: 'short' });
-
-            const sheet = document.getElementById('print-report-sheet');
-            sheet.innerHTML = `
-                <div class="pr-header">
-                    <div class="pr-brand">
-                        <h1>SURAU AL FALAH</h1>
-                        <p>Taman Seri Chinchin, 77000 Jasin, Melaka</p>
-                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Bulanan Rasmi (Dana Surau &amp; Tunai)</p>
-                    </div>
-                    <div class="pr-meta">
-                        <strong>Penyata Bulanan • ${monthName}</strong>
-                        <span>Dicetak pada: ${printedAt}</span>
-                    </div>
-                </div>
-                <div class="pr-summary">
-                    <div class="pr-box"><span>Kutipan Bulan Ini</span><strong style="color:#059669;">${formatRM(totalIncome)}</strong></div>
-                    <div class="pr-box"><span>Belanja Tunai</span><strong style="color:#d97706;">${formatRM(totalCashExp)}</strong></div>
-                    <div class="pr-box"><span>Belanja BSN</span><strong style="color:#0072bc;">${formatRM(totalBankExp)}</strong></div>
-                    <div class="pr-box"><span>Lebihan / Defisit</span><strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong></div>
-                </div>
-                <table class="pr-table">
-                    <thead>
-                        <tr>
-                            <th style="width:90px;">Tarikh</th>
-                            <th>Keterangan</th>
-                            <th>Kategori</th>
-                            <th style="width:85px;">Akaun</th>
-                            <th style="width:70px;">Jenis</th>
-                            <th class="text-right" style="width:110px;">Jumlah (RM)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${monthTx.length ? monthTx.map(t => `
-                            <tr>
-                                <td>${t.date}</td>
-                                <td>${t.desc}</td>
-                                <td>${t.category}</td>
-                                <td>${t.account === 'cash' ? 'Tunai' : 'BSN Surau'}</td>
-                                <td>${t.type === 'income' ? 'Masuk' : 'Keluar'}</td>
-                                <td class="text-right" style="font-weight:700; color:${t.type === 'income' ? '#059669' : '#e11d48'};">${t.type === 'income' ? '+' : '-'} ${formatRM(t.amount)}</td>
-                            </tr>
-                        `).join('') : `<tr><td colspan="6" class="text-center" style="padding:1rem; color:#64748b;">Tiada rekod transaksi surau bagi bulan ${monthName}.</td></tr>`}
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="5">BAKI BERSIH BULAN ${monthName.toUpperCase()}</td>
-                            <td class="text-right">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem;">
                     
                 </div>
                 <div class="pr-signatures">
@@ -2237,6 +2149,16 @@
                     <div>
                         <div>Disahkan oleh:</div>
                         <div class="pr-sig-line">Pengerusi Surau Al Falah</div>
+                    </div>
+                </div>
+                <div class="pr-signatures" style="margin-top: 1.8rem;">
+                    <div>
+                        <div>Disemak oleh:</div>
+                        <div class="pr-sig-line">Pemeriksa Kira-Kira 1</div>
+                    </div>
+                    <div>
+                        <div>Disemak oleh:</div>
+                        <div class="pr-sig-line">Pemeriksa Kira-Kira 2</div>
                     </div>
                 </div>
             `;
