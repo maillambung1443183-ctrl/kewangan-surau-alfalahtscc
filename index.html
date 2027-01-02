@@ -1246,6 +1246,11 @@
             <div class="no-print" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
                 <label for="cash-expense-month" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Bulan:</label>
                 <input type="month" id="cash-expense-month" class="input-control" style="width: auto;" onchange="renderApp()">
+                <select id="monthly-statement-account" class="input-control" style="width: auto;" onchange="renderApp()" title="Pilih sumber Penyata Bulanan">
+                    <option value="cash">Tunai (Di Tangan)</option>
+                    <option value="bank_surau">Bank BSN (Dana Surau)</option>
+                    <option value="all_surau">Semua Surau (Tunai + BSN)</option>
+                </select>
                 <button type="button" class="btn btn-emerald" onclick="printMonthlyStatement()">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
@@ -1835,8 +1840,16 @@
             const selectedMonth = cashMonthInput.value || document.getElementById('filter-month').value || new Date().toISOString().slice(0, 7);
             if (!cashMonthInput.value) cashMonthInput.value = selectedMonth;
 
+            const stmtAccountSelect = document.getElementById('monthly-statement-account');
+            const selectedStmtAccount = stmtAccountSelect ? stmtAccountSelect.value : 'cash';
+
             const monthlyCashExpense = transactions
-                .filter(t => t.type === 'expense' && t.account === 'cash' && t.date.startsWith(selectedMonth))
+                .filter(t => {
+                    if (t.type !== 'expense' || !t.date.startsWith(selectedMonth)) return false;
+                    if (selectedStmtAccount === 'cash') return t.account === 'cash';
+                    if (selectedStmtAccount === 'bank_surau') return t.account === 'bank_surau' || t.account === 'bank';
+                    return t.account !== 'bank_khairat';
+                })
                 .reduce((sum, t) => sum + t.amount, 0);
 
             document.getElementById('cash-expense-month-label').textContent = selectedMonth;
@@ -2200,34 +2213,42 @@
 
         function printMonthlyStatement() {
             const selectedMonth = document.getElementById('cash-expense-month').value || new Date().toISOString().slice(0, 7);
+            const selectedAccount = document.getElementById('monthly-statement-account')?.value || 'cash';
             const [yearStr, monthStr] = selectedMonth.split('-');
             const mIdx = parseInt(monthStr, 10) - 1;
             const monthName = MONTH_NAMES_MY[mIdx] || monthStr;
 
+            const matchesAccount = (acc) => {
+                if (selectedAccount === 'cash') return acc === 'cash';
+                if (selectedAccount === 'bank_surau') return acc === 'bank_surau' || acc === 'bank';
+                return acc !== 'bank_khairat';
+            };
+
+            const accountLabelMap = {
+                cash: { title: 'Penyata Tunai Bulanan', subtitle: 'Laporan Baki Tunai Bulanan Rasmi (Wang Tunai Di Tangan)', balanceLabel: 'Baki Tunai Semasa', balanceSub: 'Jumlah wang tunai di tangan', unit: 'Tunai' },
+                bank_surau: { title: 'Penyata Bank BSN Bulanan', subtitle: 'Laporan Baki Bank BSN Bulanan Rasmi (Dana Surau)', balanceLabel: 'Baki BSN Semasa', balanceSub: 'Jumlah dana surau di BSN', unit: 'BSN' },
+                all_surau: { title: 'Penyata Bulanan Surau', subtitle: 'Laporan Baki Bulanan Rasmi (Tunai & Bank BSN Surau)', balanceLabel: 'Baki Surau Semasa', balanceSub: 'Tunai di tangan + BSN Surau', unit: 'Surau' }
+            };
+            const cfg = accountLabelMap[selectedAccount] || accountLabelMap.cash;
+
             const monthTx = transactions
-                .filter(t => t.date.startsWith(selectedMonth) && t.account !== 'bank_khairat')
+                .filter(t => t.date.startsWith(selectedMonth) && matchesAccount(t.account))
                 .sort((a, b) => a.date.localeCompare(b.date));
 
-            let currentSurauBalance = 0;
+            let currentBalance = 0;
             transactions.forEach(t => {
-                if (t.account === 'bank_khairat') return;
-                currentSurauBalance += t.type === 'income' ? t.amount : -t.amount;
+                if (!matchesAccount(t.account)) return;
+                currentBalance += t.type === 'income' ? t.amount : -t.amount;
             });
 
-            let totalIncome = 0;
-            let totalCashExpense = 0;
-            let totalBankExpense = 0;
+            let periodIncome = 0;
+            let periodExpense = 0;
             monthTx.forEach(t => {
-                if (t.type === 'income') {
-                    totalIncome += t.amount;
-                } else if (t.account === 'cash') {
-                    totalCashExpense += t.amount;
-                } else {
-                    totalBankExpense += t.amount;
-                }
+                if (t.type === 'income') periodIncome += t.amount;
+                else periodExpense += t.amount;
             });
-            const totalExpense = totalCashExpense + totalBankExpense;
-            const totalNet = totalIncome - totalExpense;
+
+            const balanceAfterExpense = currentBalance - periodExpense;
             const ownerName = getOwnerName();
             const printedAt = new Date().toLocaleString('ms-MY', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -2237,37 +2258,37 @@
                     <div class="pr-brand">
                         <h1>SURAU AL FALAH</h1>
                         <p>Taman Seri Chinchin, 77000 Jasin, Melaka</p>
-                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Bulanan Rasmi (Mudah Faham Kariah)</p>
+                        <p style="font-size: 0.72rem; color: #64748b;">${cfg.subtitle}</p>
                     </div>
                     <div class="pr-meta">
-                        <strong>Penyata Bulanan • ${monthName} ${yearStr}</strong>
+                        <strong>${cfg.title} • ${monthName} ${yearStr}</strong>
                         <span>Dicetak pada: ${printedAt}</span>
                     </div>
                 </div>
                 <div class="pr-summary">
                     <div class="pr-box">
-                        <span>Baki Terkini Surau</span>
-                        <strong style="color:#059669;">${formatRM(currentSurauBalance)}</strong>
-                        <small>Bank BSN Surau + Tunai di tangan</small>
+                        <span>${cfg.balanceLabel}</span>
+                        <strong style="color:#d97706;">${formatRM(currentBalance)}</strong>
+                        <small>${cfg.balanceSub}</small>
                     </div>
                     <div class="pr-box">
-                        <span>Kutipan Bulan Ini</span>
-                        <strong style="color:#059669;">${formatRM(totalIncome)}</strong>
-                        <small>Jumlah wang masuk bulan ini</small>
+                        <span>Kutipan ${cfg.unit} Bulan Ini</span>
+                        <strong style="color:#059669;">${formatRM(periodIncome)}</strong>
+                        <small>Tabung &amp; masuk ${cfg.unit.toLowerCase()}</small>
                     </div>
                     <div class="pr-box">
-                        <span>Jumlah Belanja</span>
-                        <strong style="color:#e11d48;">${formatRM(totalExpense)}</strong>
-                        <small>Tunai ${formatRM(totalCashExpense)} • BSN ${formatRM(totalBankExpense)}</small>
+                        <span>Belanja ${cfg.unit} Bulan Ini</span>
+                        <strong style="color:#e11d48;">${formatRM(periodExpense)}</strong>
+                        <small>Keluar dari ${cfg.unit.toLowerCase()}</small>
                     </div>
                     <div class="pr-box">
-                        <span>Lebihan / Kurang</span>
-                        <strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong>
-                        <small>Kutipan tolak belanja bulan ini</small>
+                        <span>Baki Tolak Belanja</span>
+                        <strong style="color:${balanceAfterExpense >= 0 ? '#059669' : '#e11d48'};">${balanceAfterExpense >= 0 ? '' : '- '}${formatRM(Math.abs(balanceAfterExpense))}</strong>
+                        <small>Baki ${cfg.unit.toLowerCase()} tolak belanja bulan ini</small>
                     </div>
                 </div>
                 <div class="pr-guide">
-                    <strong>Ringkasan Ringkas:</strong> <strong>Baki Terkini Surau</strong> ialah jumlah wang semasa surau. Jadual di bawah menyenaraikan semua wang <strong>Masuk (+)</strong> dan <strong>Keluar (-)</strong> bagi bulan <strong>${monthName} ${yearStr}</strong>.
+                    <strong>Ringkasan Ringkas:</strong> Laporan ini khusus untuk <strong>${cfg.balanceSub.toLowerCase()}</strong> bagi bulan <strong>${monthName} ${yearStr}</strong>. Jumlah akhir ialah <strong>${cfg.balanceLabel} (${formatRM(currentBalance)})</strong> ditolak <strong>Belanja ${cfg.unit} Bulan Ini (${formatRM(periodExpense)})</strong>.
                 </div>
                 <table class="pr-table">
                     <thead>
@@ -2275,23 +2296,20 @@
                             <th>Tarikh</th>
                             <th>Keterangan</th>
                             <th>Kategori</th>
-                            <th>Akaun</th>
                             <th>Jenis</th>
-                            <th class="text-right">Jumlah (RM)</th>
+                            <th class="text-right">Jumlah ${cfg.unit} (RM)</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${monthTx.length === 0 ? `
-                            <tr><td colspan="6" class="text-center" style="padding:1rem; color:#64748b;">Tiada rekod transaksi surau bagi bulan ${monthName} ${yearStr}.</td></tr>
+                            <tr><td colspan="5" class="text-center" style="padding:1rem; color:#64748b;">Tiada rekod transaksi ${cfg.unit.toLowerCase()} bagi bulan ${monthName} ${yearStr}.</td></tr>
                         ` : monthTx.map(t => {
                             const isIn = t.type === 'income';
-                            const accLabel = t.account === 'cash' ? 'Tunai' : 'BSN Surau';
                             return `
                                 <tr>
                                     <td class="whitespace-nowrap">${t.date}</td>
                                     <td>${t.desc}</td>
                                     <td>${t.category}</td>
-                                    <td>${accLabel}</td>
                                     <td>${isIn ? 'Masuk' : 'Keluar'}</td>
                                     <td class="text-right whitespace-nowrap" style="font-weight:700; color:${isIn ? '#059669' : '#e11d48'};">${isIn ? '+' : '-'} ${formatRM(t.amount)}</td>
                                 </tr>
@@ -2300,8 +2318,8 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="5">LEBIHAN / KURANG BERSIH BULAN ${monthName.toUpperCase()} ${yearStr}</td>
-                            <td class="text-right">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</td>
+                            <td colspan="4">BAKI ${cfg.unit.toUpperCase()} (${formatRM(currentBalance)}) TOLAK BELANJA ${cfg.unit.toUpperCase()} ${monthName.toUpperCase()} (${formatRM(periodExpense)})</td>
+                            <td class="text-right">${balanceAfterExpense >= 0 ? '' : '- '}${formatRM(Math.abs(balanceAfterExpense))}</td>
                         </tr>
                     </tfoot>
                 </table>
