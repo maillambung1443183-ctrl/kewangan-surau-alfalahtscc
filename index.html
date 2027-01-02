@@ -1370,12 +1370,10 @@
                     <thead>
                         <tr>
                             <th>Bulan</th>
-                            <th class="text-right">Kutipan Tabung (RM)</th>
+                            <th class="text-right">Baki di Bank (RM)</th>
                             <th class="text-right">Kutipan (RM)</th>
                             <th class="text-right">Belanja Tunai (RM)</th>
-                            <th class="text-right">Belanja BSN (RM)</th>
                             <th class="text-right">Jumlah Belanja (RM)</th>
-                            <th class="text-right">Baki Bank (RM)</th>
                             <th class="text-right">Baki Bulanan (RM)</th>
                         </tr>
                     </thead>
@@ -2082,12 +2080,10 @@
             tbody.innerHTML = rows.map(r => `
                 <tr>
                     <td style="font-weight: 600;">${r.monthLabel} ${year}</td>
-                    <td class="text-right" style="color: var(--emerald-dark); font-weight: 600;">${formatRM(r.tabungIncome)}</td>
+                    <td class="text-right" style="color: var(--bsn-blue); font-weight: 700;">${formatRM(r.runningBankBalance)}</td>
                     <td class="text-right amount-in" style="font-weight: 600;">${formatRM(r.income)}</td>
                     <td class="text-right" style="color: var(--amber); font-weight: 600;">${formatRM(r.cashExpense)}</td>
-                    <td class="text-right" style="color: var(--bsn-blue); font-weight: 600;">${formatRM(r.bankExpense)}</td>
                     <td class="text-right amount-out" style="font-weight: 600;">${formatRM(r.totalExpense)}</td>
-                    <td class="text-right" style="color: var(--bsn-blue); font-weight: 700;">${formatRM(r.runningBankBalance)}</td>
                     <td class="text-right ${r.runningBalance >= 0 ? 'amount-in' : 'amount-out'}" style="font-weight: 700;">
                         ${r.runningBalance >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.runningBalance))}
                     </td>
@@ -2099,18 +2095,16 @@
             const year = document.getElementById('statement-year').value || String(new Date().getFullYear());
             const rows = getAnnualBreakdown(year);
             const csvRows = [[
-                'Bulan', 'Kutipan Tabung (RM)', 'Kutipan (RM)', 'Belanja Tunai (RM)', 'Belanja BSN (RM)', 'Jumlah Belanja (RM)', 'Baki Bank (RM)', 'Baki Bulanan (RM)'
+                'Bulan', 'Baki di Bank (RM)', 'Kutipan (RM)', 'Belanja Tunai (RM)', 'Jumlah Belanja (RM)', 'Baki Bulanan (RM)'
             ]];
 
             rows.forEach(r => {
                 csvRows.push([
                     `${r.monthLabel} ${year}`,
-                    r.tabungIncome.toFixed(2),
+                    r.runningBankBalance.toFixed(2),
                     r.income.toFixed(2),
                     r.cashExpense.toFixed(2),
-                    r.bankExpense.toFixed(2),
                     r.totalExpense.toFixed(2),
-                    r.runningBankBalance.toFixed(2),
                     r.runningBalance.toFixed(2)
                 ]);
             });
@@ -2128,7 +2122,6 @@
         function printAnnualStatement() {
             const year = document.getElementById('statement-year').value || String(new Date().getFullYear());
             const rows = getAnnualBreakdown(year);
-            const totalTabungIncome = rows.reduce((s, r) => s + r.tabungIncome, 0);
             const totalIncome = rows.reduce((s, r) => s + r.income, 0);
             const totalCashExpense = rows.reduce((s, r) => s + r.cashExpense, 0);
             const totalBankExpense = rows.reduce((s, r) => s + r.bankExpense, 0);
@@ -2177,12 +2170,10 @@
                     <thead>
                         <tr>
                             <th>Bulan</th>
-                            <th class="text-right">Kutipan Tabung (RM)</th>
+                            <th class="text-right">Baki di Bank (RM)</th>
                             <th class="text-right">Kutipan (RM)</th>
                             <th class="text-right">Belanja Tunai (RM)</th>
-                            <th class="text-right">Belanja BSN (RM)</th>
                             <th class="text-right">Jumlah Belanja (RM)</th>
-                            <th class="text-right">Baki Bank (RM)</th>
                             <th class="text-right">Baki Bulanan (RM)</th>
                         </tr>
                     </thead>
@@ -2190,12 +2181,10 @@
                         ${rows.map(r => `
                             <tr>
                                 <td>${r.monthLabel} ${year}</td>
-                                <td class="text-right">${formatRM(r.tabungIncome)}</td>
+                                <td class="text-right">${formatRM(r.runningBankBalance)}</td>
                                 <td class="text-right">${formatRM(r.income)}</td>
                                 <td class="text-right">${formatRM(r.cashExpense)}</td>
-                                <td class="text-right">${formatRM(r.bankExpense)}</td>
                                 <td class="text-right">${formatRM(r.totalExpense)}</td>
-                                <td class="text-right">${formatRM(r.runningBankBalance)}</td>
                                 <td class="text-right" style="font-weight:700; color:${r.runningBalance >= 0 ? '#059669' : '#e11d48'};">${r.runningBalance >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.runningBalance))}</td>
                             </tr>
                         `).join('')}
@@ -2203,12 +2192,10 @@
                     <tfoot>
                         <tr>
                             <td>JUMLAH KESELURUHAN ${year}</td>
-                            <td class="text-right">${formatRM(totalTabungIncome)}</td>
+                            <td class="text-right">${formatRM(lastBankBalance)}</td>
                             <td class="text-right">${formatRM(totalIncome)}</td>
                             <td class="text-right">${formatRM(totalCashExpense)}</td>
-                            <td class="text-right">${formatRM(totalBankExpense)}</td>
                             <td class="text-right">${formatRM(totalExpense)}</td>
-                            <td class="text-right">${formatRM(lastBankBalance)}</td>
                             <td class="text-right">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</td>
                         </tr>
                     </tfoot>
