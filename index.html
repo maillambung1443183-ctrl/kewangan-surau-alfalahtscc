@@ -2169,10 +2169,10 @@
                                 <td class="text-right">${formatRM(r.income)}</td>
                                 <td class="text-right">${formatRM(r.cashExpense)}</td>
                                 <td class="text-right">${formatRM(r.bankExpense)}</td>
-                                <td class="text-right">${formatRM(r.totalExpense)}</td>
-                                <td class="text-right" style="font-weight:700; color:${r.net >= 0 ? '#059669' : '#e11d48'};">${r.net >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.net))}</td>
-                            </tr>
-                        `).join('')}
+                            <td class="text-right">${formatRM(r.totalExpense)}</td>
+                            <td class="text-right" style="font-weight:700; color:${r.runningBalance >= 0 ? '#059669' : '#e11d48'};">${r.runningBalance >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.runningBalance))}</td>
+                        </tr>
+                    `).join('')}
                     </tbody>
                     <tfoot>
                         <tr>
