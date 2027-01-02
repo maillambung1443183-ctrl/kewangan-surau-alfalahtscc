@@ -967,7 +967,123 @@
                 font-size: 0.75rem !important;
                 word-wrap: break-word;
             }
+
+            /* ===== Official Print Report Mode ===== */
+            .print-report-sheet {
+                display: none;
+            }
+            body.print-official-report .ambient-bg,
+            body.print-official-report .hero-header,
+            body.print-official-report main.container,
+            body.print-official-report footer,
+            body.print-official-report .modal-backdrop,
+            body.print-official-report #toast-container {
+                display: none !important;
+            }
+            body.print-official-report .print-report-sheet {
+                display: block !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 0.5rem 0.25rem;
+                font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            }
+            .pr-header {
+                border-bottom: 3px double #065f46;
+                padding-bottom: 0.85rem;
+                margin-bottom: 1rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .pr-brand h1 {
+                font-size: 1.35rem;
+                font-weight: 800;
+                color: #064e3b;
+                letter-spacing: -0.02em;
+            }
+            .pr-brand p {
+                font-size: 0.8rem;
+                color: #334155;
+            }
+            .pr-meta {
+                text-align: right;
+                font-size: 0.76rem;
+                color: #334155;
+            }
+            .pr-meta strong {
+                display: block;
+                font-size: 0.9rem;
+                color: #064e3b;
+                text-transform: uppercase;
+            }
+            .pr-summary {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.55rem;
+                margin-bottom: 1rem;
+            }
+            .pr-box {
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 0.55rem 0.7rem;
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .pr-box span {
+                display: block;
+                font-size: 0.64rem;
+                text-transform: uppercase;
+                font-weight: 700;
+                color: #64748b;
+            }
+            .pr-box strong {
+                font-size: 0.95rem;
+                font-weight: 800;
+                color: #0f172a;
+            }
+            .pr-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                border-collapse: collapse;
+                margin-bottom: 1.25rem;
+            }
+            .pr-table th, .pr-table td {
+                border: 1px solid #cbd5e1;
+                padding: 0.42rem 0.5rem;
+                font-size: 0.74rem;
+            }
+            .pr-table th {
+                background: #ecfdf5 !important;
+                color: #064e3b !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .pr-table tfoot td {
+                font-weight: 800;
+                background: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .pr-signatures {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 2.5rem;
+                margin-top: 2.2rem;
+                page-break-inside: avoid;
+            }
+            .pr-sig-line {
+                border-top: 1px solid #334155;
+                margin-top: 2.5rem;
+                padding-top: 0.35rem;
+                font-size: 0.76rem;
+                color: #1e293b;
+            }
         }
+        .print-report-sheet { display: none; }
     </style>
 </head>
 <body>
@@ -1113,9 +1229,15 @@
                 <div class="value" id="monthly-cash-expense">RM 0.00</div>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">Jumlah keluar dari wang tunai (di tangan) bagi bulan terpilih</div>
             </div>
-            <div class="no-print" style="display: flex; align-items: center; gap: 0.5rem;">
+            <div class="no-print" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
                 <label for="cash-expense-month" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Bulan:</label>
                 <input type="month" id="cash-expense-month" class="input-control" style="width: auto;" onchange="renderApp()">
+                <button type="button" class="btn btn-emerald" onclick="printMonthlyStatement()">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                    </svg>
+                    Cetak Penyata Bulanan
+                </button>
             </div>
         </section>
 
@@ -1355,6 +1477,9 @@
 
     <!-- Toast Container -->
     <div id="toast-container" class="no-print"></div>
+
+    <!-- Official Printable Report Container -->
+    <div id="print-report-sheet" class="print-report-sheet" aria-hidden="true"></div>
 
     <script>
         const STORAGE_KEY = 'surau_al_falah_kewangan_v2';
@@ -1668,15 +1793,16 @@
             document.getElementById('bsn-bar-surau').style.width = `${surauPct}%`;
             document.getElementById('bsn-bar-khairat').style.width = `${khairatPct}%`;
             document.getElementById('cash-balance').textContent = formatRM(cashBal);
-            document.getElementById('total-balance').textContent = formatRM(bankSurauBal + bankKhairatBal + cashBal);
+            document.getElementById('total-balance').textContent = formatRM(bankSurauBal + cashBal);
 
             const filtered = getFilteredTransactions();
             let income = 0;
             let expense = 0;
             filtered.forEach(t => {
+                // Khairat hanya menumpang akaun BSN surau, jangan campur dalam kiraan surau
+                if (t.account === 'bank_khairat') return;
                 if (t.type === 'income') {
-                    // Jangan masukkan Khairat Kematian dalam jumlah Kutipan (Tapisan)
-                    if (t.account !== 'bank_khairat') income += t.amount;
+                    income += t.amount;
                 } else {
                     expense += t.amount;
                 }
@@ -1751,6 +1877,7 @@
             const ctx = document.getElementById('financeChart').getContext('2d');
             const monthly = {};
             data.forEach(t => {
+                if (t.account === 'bank_khairat') return;
                 const m = t.date.slice(0, 7);
                 if (!monthly[m]) monthly[m] = { income: 0, expense: 0 };
                 if (t.type === 'income') monthly[m].income += t.amount;
@@ -1864,6 +1991,7 @@
 
             transactions.forEach(t => {
                 if (!t.date.startsWith(year + '-')) return;
+                if (t.account === 'bank_khairat') return;
                 const mIdx = parseInt(t.date.slice(5, 7), 10) - 1;
                 if (mIdx < 0 || mIdx > 11) return;
 
@@ -1946,10 +2074,178 @@
         }
 
         function printAnnualStatement() {
-            document.body.classList.add('print-statement-only');
+            const year = document.getElementById('statement-year').value || String(new Date().getFullYear());
+            const rows = getAnnualBreakdown(year);
+            const totalIncome = rows.reduce((s, r) => s + r.income, 0);
+            const totalCashExpense = rows.reduce((s, r) => s + r.cashExpense, 0);
+            const totalBankExpense = rows.reduce((s, r) => s + r.bankExpense, 0);
+            const totalExpense = rows.reduce((s, r) => s + r.totalExpense, 0);
+            const totalNet = totalIncome - totalExpense;
+            const ownerName = getOwnerName();
+            const printedAt = new Date().toLocaleString('ms-MY', { dateStyle: 'long', timeStyle: 'short' });
+
+            const sheet = document.getElementById('print-report-sheet');
+            sheet.innerHTML = `
+                <div class="pr-header">
+                    <div class="pr-brand">
+                        <h1>SURAU AL FALAH</h1>
+                        <p>Taman Seri Chinchin, 77000 Jasin, Melaka</p>
+                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Rasmi (Dana Surau &amp; Tunai)</p>
+                    </div>
+                    <div class="pr-meta">
+                        <strong>Penyata Tahunan ${year}</strong>
+                        <span>Dicetak pada: ${printedAt}</span><br>
+                        <span>Bendahari: ${ownerName}</span>
+                    </div>
+                </div>
+                <div class="pr-summary">
+                    <div class="pr-box"><span>Kutipan Tahunan</span><strong style="color:#059669;">${formatRM(totalIncome)}</strong></div>
+                    <div class="pr-box"><span>Belanja Tunai</span><strong style="color:#d97706;">${formatRM(totalCashExpense)}</strong></div>
+                    <div class="pr-box"><span>Belanja BSN</span><strong style="color:#0072bc;">${formatRM(totalBankExpense)}</strong></div>
+                    <div class="pr-box"><span>Lebihan / Defisit</span><strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong></div>
+                </div>
+                <table class="pr-table">
+                    <thead>
+                        <tr>
+                            <th>Bulan</th>
+                            <th class="text-right">Kutipan (RM)</th>
+                            <th class="text-right">Belanja Tunai (RM)</th>
+                            <th class="text-right">Belanja BSN (RM)</th>
+                            <th class="text-right">Jumlah Belanja (RM)</th>
+                            <th class="text-right">Baki Bulanan (RM)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows.map(r => `
+                            <tr>
+                                <td>${r.monthLabel} ${year}</td>
+                                <td class="text-right">${formatRM(r.income)}</td>
+                                <td class="text-right">${formatRM(r.cashExpense)}</td>
+                                <td class="text-right">${formatRM(r.bankExpense)}</td>
+                                <td class="text-right">${formatRM(r.totalExpense)}</td>
+                                <td class="text-right" style="font-weight:700; color:${r.net >= 0 ? '#059669' : '#e11d48'};">${r.net >= 0 ? '+' : '-'} ${formatRM(Math.abs(r.net))}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>JUMLAH KESELURUHAN ${year}</td>
+                            <td class="text-right">${formatRM(totalIncome)}</td>
+                            <td class="text-right">${formatRM(totalCashExpense)}</td>
+                            <td class="text-right">${formatRM(totalBankExpense)}</td>
+                            <td class="text-right">${formatRM(totalExpense)}</td>
+                            <td class="text-right">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem;">
+                    * Nota: Akaun Khairat Kematian yang menumpang akaun BSN surau diasingkan daripada laporan kutipan dan perbelanjaan tahunan surau ini.
+                </div>
+                <div class="pr-signatures">
+                    <div>
+                        <div>Disediakan oleh:</div>
+                        <div class="pr-sig-line"><strong>${ownerName}</strong><br>Bendahari Surau Al Falah</div>
+                    </div>
+                    <div>
+                        <div>Disahkan oleh:</div>
+                        <div class="pr-sig-line"><strong>______________________________</strong><br>Pengerusi / Setiausaha Surau Al Falah</div>
+                    </div>
+                </div>
+            `;
+
+            document.body.classList.add('print-official-report');
             window.print();
             setTimeout(() => {
-                document.body.classList.remove('print-statement-only');
+                document.body.classList.remove('print-official-report');
+            }, 300);
+        }
+
+        function printMonthlyStatement() {
+            const monthVal = document.getElementById('cash-expense-month').value || new Date().toISOString().slice(0, 7);
+            const [yStr, mStr] = monthVal.split('-');
+            const mIdx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
+            const monthName = `${MONTH_NAMES_MY[mIdx]} ${yStr}`;
+
+            const monthTx = transactions
+                .filter(t => t.date.startsWith(monthVal) && t.account !== 'bank_khairat')
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            const totalIncome = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const totalCashExp = monthTx.filter(t => t.type === 'expense' && t.account === 'cash').reduce((s, t) => s + t.amount, 0);
+            const totalBankExp = monthTx.filter(t => t.type === 'expense' && t.account !== 'cash').reduce((s, t) => s + t.amount, 0);
+            const totalNet = totalIncome - (totalCashExp + totalBankExp);
+            const ownerName = getOwnerName();
+            const printedAt = new Date().toLocaleString('ms-MY', { dateStyle: 'long', timeStyle: 'short' });
+
+            const sheet = document.getElementById('print-report-sheet');
+            sheet.innerHTML = `
+                <div class="pr-header">
+                    <div class="pr-brand">
+                        <h1>SURAU AL FALAH</h1>
+                        <p>Taman Seri Chinchin, 77000 Jasin, Melaka</p>
+                        <p style="font-size: 0.72rem; color: #64748b;">Laporan Kewangan Bulanan Rasmi (Dana Surau &amp; Tunai)</p>
+                    </div>
+                    <div class="pr-meta">
+                        <strong>Penyata Bulanan • ${monthName}</strong>
+                        <span>Dicetak pada: ${printedAt}</span><br>
+                        <span>Bendahari: ${ownerName}</span>
+                    </div>
+                </div>
+                <div class="pr-summary">
+                    <div class="pr-box"><span>Kutipan Bulan Ini</span><strong style="color:#059669;">${formatRM(totalIncome)}</strong></div>
+                    <div class="pr-box"><span>Belanja Tunai</span><strong style="color:#d97706;">${formatRM(totalCashExp)}</strong></div>
+                    <div class="pr-box"><span>Belanja BSN</span><strong style="color:#0072bc;">${formatRM(totalBankExp)}</strong></div>
+                    <div class="pr-box"><span>Lebihan / Defisit</span><strong style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</strong></div>
+                </div>
+                <table class="pr-table">
+                    <thead>
+                        <tr>
+                            <th style="width:90px;">Tarikh</th>
+                            <th>Keterangan</th>
+                            <th>Kategori</th>
+                            <th style="width:85px;">Akaun</th>
+                            <th style="width:70px;">Jenis</th>
+                            <th class="text-right" style="width:110px;">Jumlah (RM)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${monthTx.length ? monthTx.map(t => `
+                            <tr>
+                                <td>${t.date}</td>
+                                <td>${t.desc}</td>
+                                <td>${t.category}</td>
+                                <td>${t.account === 'cash' ? 'Tunai' : 'BSN Surau'}</td>
+                                <td>${t.type === 'income' ? 'Masuk' : 'Keluar'}</td>
+                                <td class="text-right" style="font-weight:700; color:${t.type === 'income' ? '#059669' : '#e11d48'};">${t.type === 'income' ? '+' : '-'} ${formatRM(t.amount)}</td>
+                            </tr>
+                        `).join('') : `<tr><td colspan="6" class="text-center" style="padding:1rem; color:#64748b;">Tiada rekod transaksi surau bagi bulan ${monthName}.</td></tr>`}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5">BAKI BERSIH BULAN ${monthName.toUpperCase()}</td>
+                            <td class="text-right">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem;">
+                    * Nota: Akaun Khairat Kematian yang menumpang akaun BSN surau diasingkan daripada laporan bulanan ini.
+                </div>
+                <div class="pr-signatures">
+                    <div>
+                        <div>Disediakan oleh:</div>
+                        <div class="pr-sig-line"><strong>${ownerName}</strong><br>Bendahari Surau Al Falah</div>
+                    </div>
+                    <div>
+                        <div>Disahkan oleh:</div>
+                        <div class="pr-sig-line"><strong>______________________________</strong><br>Pengerusi / Setiausaha Surau Al Falah</div>
+                    </div>
+                </div>
+            `;
+
+            document.body.classList.add('print-official-report');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('print-official-report');
             }, 300);
         }
 
