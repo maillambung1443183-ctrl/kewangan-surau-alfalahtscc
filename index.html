@@ -288,15 +288,62 @@
 
         /* BSN Virtual Card (Modern Fintech) */
         .bsn-card {
-            background: linear-gradient(135deg, #004e89 0%, #0072bc 52%, #0284c7 100%);
+            background: linear-gradient(135deg, #003a66 0%, #0066aa 45%, #0284c7 100%);
             color: #ffffff;
             border-radius: var(--radius-lg);
-            padding: 1.45rem;
-            box-shadow: 0 18px 38px rgba(0, 114, 188, 0.28);
+            padding: 1.55rem;
+            box-shadow: 0 22px 46px rgba(0, 114, 188, 0.34), inset 0 1px 0 rgba(255,255,255,0.35);
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+
+        .bsn-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent, rgba(255,255,255,0.18), transparent);
+            transform: skewX(-20deg);
+            animation: cardShimmer 7s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes cardShimmer {
+            0%, 60% { left: -120%; }
+            100% { left: 160%; }
+        }
+
+        .bsn-card:hover {
+            transform: translateY(-5px) scale(1.005);
+            box-shadow: 0 28px 54px rgba(0, 114, 188, 0.42), inset 0 1px 0 rgba(255,255,255,0.45);
+        }
+
+        .bsn-split-bar {
+            height: 6px;
+            width: 100%;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            overflow: hidden;
+            margin: 0.75rem 0 0.85rem;
+            display: flex;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bsn-split-bar-surau {
+            height: 100%;
+            background: linear-gradient(90deg, #34d399, #10b981);
+            transition: width 0.5s ease;
+        }
+
+        .bsn-split-bar-khairat {
+            height: 100%;
+            background: linear-gradient(90deg, #c084fc, #a855f7);
+            transition: width 0.5s ease;
         }
 
         .bsn-card:hover {
@@ -345,9 +392,43 @@
             font-size: 1.95rem;
             font-weight: 800;
             letter-spacing: -0.03em;
-            margin-bottom: 1rem;
+            margin-bottom: 0.85rem;
             position: relative;
             z-index: 1;
+        }
+
+        .bsn-owner-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+            position: relative;
+            z-index: 1;
+            font-size: 0.78rem;
+            opacity: 0.92;
+        }
+
+        .bsn-owner-name {
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .btn-owner-edit {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 8px;
+            padding: 0.2rem 0.55rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-owner-edit:hover {
+            background: rgba(255, 255, 255, 0.3);
         }
 
         .bsn-splits {
@@ -850,6 +931,42 @@
             .hero-header { background: #064e3b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding-bottom: 1.75rem; }
             .container { margin-top: 1rem; }
             .panel, .stat-card, .bsn-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #000000 !important; }
+
+            body.print-statement-only .hero-header,
+            body.print-statement-only .container > :not(#annual-statement-panel) {
+                display: none !important;
+            }
+            body.print-statement-only .container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            body.print-statement-only #annual-statement-panel {
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body.print-statement-only .statement-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                gap: 0.45rem !important;
+            }
+            body.print-statement-only .statement-box {
+                padding: 0.6rem !important;
+            }
+            body.print-statement-only .statement-box strong {
+                font-size: 0.95rem !important;
+            }
+            body.print-statement-only table {
+                min-width: 0 !important;
+                width: 100% !important;
+                table-layout: fixed;
+            }
+            body.print-statement-only th,
+            body.print-statement-only td {
+                padding: 0.42rem 0.45rem !important;
+                font-size: 0.75rem !important;
+                word-wrap: break-word;
+            }
         }
     </style>
 </head>
@@ -931,6 +1048,14 @@
                     <span class="bsn-badge">BSN</span>
                 </div>
                 <div class="bsn-card-total" id="bank-total-balance">RM 0.00</div>
+                <div class="bsn-owner-row">
+                    <span>Owner: <strong class="bsn-owner-name" id="owner-name-display">Bendahari Surau Al Falah</strong></span>
+                    <button type="button" class="btn-owner-edit no-print" id="btn-edit-owner" onclick="openOwnerModal()" style="display: none;">Tukar Nama</button>
+                </div>
+                <div class="bsn-split-bar" title="Nisbah Dana Surau vs Khairat Kematian">
+                    <div class="bsn-split-bar-surau" id="bsn-bar-surau" style="width: 50%;"></div>
+                    <div class="bsn-split-bar-khairat" id="bsn-bar-khairat" style="width: 50%;"></div>
+                </div>
                 <div class="bsn-splits">
                     <div class="bsn-split-box">
                         <span>Pecahan 1 • Dana Surau</span>
@@ -1061,6 +1186,12 @@
                 </div>
                 <div class="no-print" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
                     <select id="statement-year" class="input-control" style="width: auto;" onchange="renderAnnualStatement()"></select>
+                    <button type="button" class="btn btn-emerald" onclick="printAnnualStatement()">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                        </svg>
+                        Cetak Penyata
+                    </button>
                     <button type="button" class="btn btn-ghost" onclick="exportAnnualCSV()">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -1112,7 +1243,7 @@
     </main>
 
     <footer>
-        &copy; <span id="year"></span> Surau Al Falah Taman Seri Chinchin • Sistem Pengurusan Kewangan
+        &copy; <span id="year"></span> Surau Al Falah Taman Seri Chinchin • Owner: <span id="footer-owner-name">Bendahari Surau Al Falah</span>
     </footer>
 
     <!-- Modal Tambah Transaksi -->
@@ -1174,6 +1305,30 @@
         </div>
     </div>
 
+    <!-- Modal Tukar Nama Owner -->
+    <div id="owner-modal" class="modal-backdrop no-print" onclick="if(event.target.id==='owner-modal') closeOwnerModal()">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>Tukar Nama Owner</h3>
+                <button class="modal-close" onclick="closeOwnerModal()" aria-label="Tutup">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form onsubmit="handleSaveOwner(event)">
+                <div class="form-group">
+                    <label for="owner-name-input">Nama Owner / Pemegang Akaun</label>
+                    <input type="text" id="owner-name-input" class="input-control" maxlength="60" required placeholder="Contoh: Haji Ahmad (Bendahari)">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" onclick="closeOwnerModal()">Batal</button>
+                    <button type="submit" class="btn btn-emerald">Simpan Nama</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal Log Masuk Admin -->
     <div id="admin-login-modal" class="modal-backdrop no-print" onclick="if(event.target.id==='admin-login-modal') closeAdminModal()">
         <div class="modal-box" style="max-width: 380px;">
@@ -1189,7 +1344,6 @@
                 <div class="form-group">
                     <label for="admin-password-input">Kata Laluan Admin</label>
                     <input type="password" id="admin-password-input" class="input-control" required placeholder="Masukkan kata laluan admin">
-                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.35rem;">Kata laluan lalai: <strong></strong></p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-ghost" onclick="closeAdminModal()">Batal</button>
@@ -1205,8 +1359,11 @@
     <script>
         const STORAGE_KEY = 'surau_al_falah_kewangan_v2';
         const THEME_KEY = 'surau_al_falah_theme';
-        const ADMIN_PASS_KEY = 'surau_al_falah_admin_pass';
-        const DEFAULT_ADMIN_PASS = 'admin123';
+        const OWNER_KEY = 'surau_al_falah_owner_name';
+        const DEFAULT_OWNER_NAME = 'Bendahari Surau Al Falah';
+        const ADMIN_HASH_KEY = 'surau_al_falah_admin_hash_v1';
+        // SHA-256 hex untuk kata laluan lalai (tidak disimpan sebagai teks biasa)
+        const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 
         let isAdmin = false;
         let deleteConfirmId = null;
@@ -1244,7 +1401,6 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return [...DEFAULT_DATA];
                 const parsed = JSON.parse(raw);
-                // Migrasi automatik rekod lama 'bank' kepada 'bank_surau'
                 return parsed.map(t => ({
                     ...t,
                     account: t.account === 'bank' ? 'bank_surau' : t.account
@@ -1256,6 +1412,41 @@
 
         function saveTransactions() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        }
+
+        function getOwnerName() {
+            return localStorage.getItem(OWNER_KEY) || DEFAULT_OWNER_NAME;
+        }
+
+        function renderOwnerName() {
+            const name = getOwnerName();
+            document.getElementById('owner-name-display').textContent = name;
+            document.getElementById('footer-owner-name').textContent = name;
+        }
+
+        function openOwnerModal() {
+            if (!isAdmin) {
+                showToast('Hanya Admin boleh menukar nama Owner.', false);
+                return;
+            }
+            document.getElementById('owner-name-input').value = getOwnerName();
+            document.getElementById('owner-modal').classList.add('open');
+            setTimeout(() => document.getElementById('owner-name-input').focus(), 50);
+        }
+
+        function closeOwnerModal() {
+            document.getElementById('owner-modal').classList.remove('open');
+        }
+
+        function handleSaveOwner(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const name = document.getElementById('owner-name-input').value.trim();
+            if (!name) return;
+            localStorage.setItem(OWNER_KEY, name);
+            renderOwnerName();
+            closeOwnerModal();
+            showToast('Nama Owner berjaya dikemaskini!');
         }
 
         function formatRM(num) {
@@ -1314,11 +1505,21 @@
             document.getElementById('admin-password-input').value = '';
         }
 
-        function handleAdminLogin(e) {
+        async function sha256Hex(text) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        async function handleAdminLogin(e) {
             e.preventDefault();
             const input = document.getElementById('admin-password-input').value;
-            const validPass = localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
-            if (input === validPass) {
+            const validHash = localStorage.getItem(ADMIN_HASH_KEY) || DEFAULT_ADMIN_HASH;
+            const inputHash = await sha256Hex(input);
+            if (inputHash === validHash) {
                 isAdmin = true;
                 closeAdminModal();
                 updateAdminUI();
@@ -1331,6 +1532,7 @@
 
         function updateAdminUI() {
             const addBtn = document.getElementById('btn-add-tx');
+            const editOwnerBtn = document.getElementById('btn-edit-owner');
             const textEl = document.getElementById('admin-btn-text');
             const iconEl = document.getElementById('admin-lock-icon');
             const banner = document.getElementById('mode-banner');
@@ -1339,14 +1541,16 @@
 
             if (isAdmin) {
                 addBtn.style.display = 'inline-flex';
+                editOwnerBtn.style.display = 'inline-block';
                 textEl.textContent = 'Log Keluar Admin';
                 iconEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />';
                 banner.classList.add('is-admin');
-                bannerText.textContent = 'Mod Admin Aktif — Anda boleh menambah atau memadam rekod transaksi.';
+                bannerText.textContent = 'Mod Admin Aktif — Anda boleh menambah, memadam rekod atau menukar nama Owner.';
                 bannerBadge.className = 'badge badge-in';
                 bannerBadge.textContent = 'Admin';
             } else {
                 addBtn.style.display = 'none';
+                editOwnerBtn.style.display = 'none';
                 textEl.textContent = 'Log Masuk Admin';
                 iconEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />';
                 banner.classList.remove('is-admin');
@@ -1443,7 +1647,6 @@
         }
 
         function renderApp() {
-            // Kira baki keseluruhan (BSN Surau, BSN Khairat & Tangan)
             let bankSurauBal = 0;
             let bankKhairatBal = 0;
             let cashBal = 0;
@@ -1457,16 +1660,26 @@
             document.getElementById('bank-surau-balance').textContent = formatRM(bankSurauBal);
             document.getElementById('bank-khairat-balance').textContent = formatRM(bankKhairatBal);
             document.getElementById('bank-total-balance').textContent = formatRM(bankSurauBal + bankKhairatBal);
+            const posSurau = Math.max(0, bankSurauBal);
+            const posKhairat = Math.max(0, bankKhairatBal);
+            const bsnSum = posSurau + posKhairat;
+            const surauPct = bsnSum > 0 ? Math.round((posSurau / bsnSum) * 100) : 50;
+            const khairatPct = bsnSum > 0 ? (100 - surauPct) : 50;
+            document.getElementById('bsn-bar-surau').style.width = `${surauPct}%`;
+            document.getElementById('bsn-bar-khairat').style.width = `${khairatPct}%`;
             document.getElementById('cash-balance').textContent = formatRM(cashBal);
             document.getElementById('total-balance').textContent = formatRM(bankSurauBal + bankKhairatBal + cashBal);
 
-            // Kira tapisan semasa
             const filtered = getFilteredTransactions();
             let income = 0;
             let expense = 0;
             filtered.forEach(t => {
-                if (t.type === 'income') income += t.amount;
-                else expense += t.amount;
+                if (t.type === 'income') {
+                    // Jangan masukkan Khairat Kematian dalam jumlah Kutipan (Tapisan)
+                    if (t.account !== 'bank_khairat') income += t.amount;
+                } else {
+                    expense += t.amount;
+                }
             });
 
             document.getElementById('total-income').textContent = formatRM(income);
@@ -1479,7 +1692,6 @@
             document.getElementById('ratio-fill').style.width = `${incomePct}%`;
             document.getElementById('ratio-text').textContent = `Nisbah simpanan: ${netPct}% • Kutipan ${incomePct}%`;
 
-            // Kira Perbelanjaan Tunai Bulanan
             const cashMonthInput = document.getElementById('cash-expense-month');
             const selectedMonth = cashMonthInput.value || document.getElementById('filter-month').value || new Date().toISOString().slice(0, 7);
             if (!cashMonthInput.value) cashMonthInput.value = selectedMonth;
@@ -1491,11 +1703,9 @@
             document.getElementById('cash-expense-month-label').textContent = selectedMonth;
             document.getElementById('monthly-cash-expense').textContent = formatRM(monthlyCashExpense);
 
-            // Kemaskini Penyata Tahunan Automatik
             syncAnnualStatementYears();
             renderAnnualStatement();
 
-            // Render jadual
             const tbody = document.getElementById('transaction-body');
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Tiada rekod transaksi ditemui.</td></tr>`;
@@ -1735,11 +1945,20 @@
             showToast(`Penyata tahunan ${year} berjaya dimuat turun.`);
         }
 
+        function printAnnualStatement() {
+            document.body.classList.add('print-statement-only');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('print-statement-only');
+            }, 300);
+        }
+
         /* ===== Init ===== */
         window.onload = function () {
             document.getElementById('year').textContent = new Date().getFullYear();
             document.getElementById('cash-expense-month').value = new Date().toISOString().slice(0, 7);
             initTheme();
+            renderOwnerName();
             updateCategoryOptions();
             updateAdminUI();
             renderApp();
