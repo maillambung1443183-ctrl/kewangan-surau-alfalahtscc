@@ -2070,6 +2070,7 @@
             const totalExpense = rows.reduce((s, r) => s + r.totalExpense, 0);
             const totalNet = totalIncome - totalExpense;
             const lastBankBalance = rows.length ? rows[rows.length - 1].runningBankBalance : 0;
+            const lastRunningBalance = rows.length ? rows[rows.length - 1].runningBalance : totalNet;
             const ownerName = getOwnerName();
             const printedAt = new Date().toLocaleString('ms-MY', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -2138,7 +2139,7 @@
                             <td class="text-right">${formatRM(totalIncome)}</td>
                             <td class="text-right">${formatRM(totalCashExpense)}</td>
                             <td class="text-right">${formatRM(totalExpense)}</td>
-                            <td class="text-right">${totalNet >= 0 ? '+' : '-'} ${formatRM(Math.abs(totalNet))}</td>
+                            <td class="text-right">${lastRunningBalance >= 0 ? '+' : '-'} ${formatRM(Math.abs(lastRunningBalance))}</td>
                         </tr>
                     </tfoot>
                 </table>
