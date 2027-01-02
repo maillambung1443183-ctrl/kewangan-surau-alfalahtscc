@@ -2145,9 +2145,6 @@
                         <small>Kutipan tolak jumlah belanja</small>
                     </div>
                 </div>
-                <div class="pr-guide">
-                    <strong>Cara Baca Penyata:</strong> Tanda <strong style="color:#059669;">+</strong> bermaksud kutipan melebihi belanja (lebihan dana). Tanda <strong style="color:#e11d48;">-</strong> bermaksud belanja melebihi kutipan pada bulan tersebut.
-                </div>
                 <table class="pr-table">
                     <thead>
                         <tr>
@@ -2286,9 +2283,6 @@
                         <strong style="color:${balanceAfterExpense >= 0 ? '#059669' : '#e11d48'};">${balanceAfterExpense >= 0 ? '' : '- '}${formatRM(Math.abs(balanceAfterExpense))}</strong>
                         <small>Baki ${cfg.unit.toLowerCase()} tolak belanja bulan ini</small>
                     </div>
-                </div>
-                <div class="pr-guide">
-                    <strong>Ringkasan Ringkas:</strong> Laporan ini khusus untuk <strong>${cfg.balanceSub.toLowerCase()}</strong> bagi bulan <strong>${monthName} ${yearStr}</strong>. Jumlah akhir ialah <strong>${cfg.balanceLabel} (${formatRM(currentBalance)})</strong> ditolak <strong>Belanja ${cfg.unit} Bulan Ini (${formatRM(periodExpense)})</strong>.
                 </div>
                 <table class="pr-table">
                     <thead>
