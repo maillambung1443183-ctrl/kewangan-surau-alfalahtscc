@@ -2005,6 +2005,7 @@
         }
 
         function getAnnualBreakdown(year) {
+            const targetYear = parseInt(year, 10);
             const rows = Array.from({ length: 12 }, (_, idx) => ({
                 monthIndex: idx,
                 monthLabel: MONTH_NAMES_MY[idx],
@@ -2017,27 +2018,46 @@
                 net: 0
             }));
 
+            let carryOverBank = 0;
+            let carryOverBalance = 0;
+
             transactions.forEach(t => {
+                if (!t || !t.date || t.account === 'bank_khairat') return;
+                const amt = Number(t.amount) || 0;
+                const txYear = parseInt(t.date.slice(0, 4), 10);
+                if (Number.isNaN(txYear)) return;
+
+                if (!Number.isNaN(targetYear) && txYear < targetYear) {
+                    const isBank = t.account === 'bank_surau' || t.account === 'bank';
+                    if (t.type === 'income') {
+                        carryOverBalance += amt;
+                        if (isBank) carryOverBank += amt;
+                    } else {
+                        carryOverBalance -= amt;
+                        if (isBank) carryOverBank -= amt;
+                    }
+                    return;
+                }
+
                 if (!t.date.startsWith(year + '-')) return;
-                if (t.account === 'bank_khairat') return;
                 const mIdx = parseInt(t.date.slice(5, 7), 10) - 1;
                 if (mIdx < 0 || mIdx > 11) return;
 
                 if (t.type === 'income') {
-                    rows[mIdx].income += t.amount;
+                    rows[mIdx].income += amt;
                     if (t.category === 'Tabung Surau') {
-                        rows[mIdx].tabungIncome += t.amount;
+                        rows[mIdx].tabungIncome += amt;
                     }
                     if (t.account === 'bank_surau' || t.account === 'bank') {
-                        rows[mIdx].bankNet += t.amount;
+                        rows[mIdx].bankNet += amt;
                     }
                 } else {
-                    if (t.account === 'cash') rows[mIdx].cashExpense += t.amount;
+                    if (t.account === 'cash') rows[mIdx].cashExpense += amt;
                     else {
-                        rows[mIdx].bankExpense += t.amount;
-                        rows[mIdx].bankNet -= t.amount;
+                        rows[mIdx].bankExpense += amt;
+                        rows[mIdx].bankNet -= amt;
                     }
-                    rows[mIdx].totalExpense += t.amount;
+                    rows[mIdx].totalExpense += amt;
                 }
             });
 
@@ -2045,8 +2065,8 @@
                 r.net = r.income - r.totalExpense;
             });
 
-            let runningBalance = 0;
-            let runningBankBalance = 0;
+            let runningBalance = carryOverBalance;
+            let runningBankBalance = carryOverBank;
             rows.forEach(r => {
                 runningBalance += r.net;
                 runningBankBalance += r.bankNet;
